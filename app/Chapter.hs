@@ -1,4 +1,4 @@
-module Book where
+module Chapter where
 
 class Chapter repr where
   title :: String -> repr

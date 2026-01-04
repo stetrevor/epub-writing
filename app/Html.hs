@@ -2,7 +2,7 @@
 {-# LANGUAGE FlexibleInstances #-}
 module Html where
 
-import Book (Chapter (..), List (..), Table (..))
+import Chapter (Chapter (..), List (..), Table (..))
 
 class Html repr where
   html :: String {- title -} -> repr -> repr

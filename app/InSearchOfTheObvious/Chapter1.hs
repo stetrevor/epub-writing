@@ -1,6 +1,6 @@
 module InSearchOfTheObvious.Chapter1 where
 
-import Book
+import Chapter
     ( List(..),
       Chapter((#), title, subtitle, dropcap, box, heading, emphasis, heading, text),
       section,
