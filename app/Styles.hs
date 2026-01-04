@@ -29,8 +29,8 @@ class Attributes repr where
   fontWeight :: String -> repr
   color :: String -> repr
   backgroundColor :: String -> repr
-  margin :: Int -> Int -> Int -> Int -> repr
-  indent :: Int -> repr
+  margin :: String -> String -> String -> String -> repr
+  indent :: String -> repr
 
 styles :: (Styles repr, Attributes repr) => repr
 styles = bodyStyle (fontSize "12pt") # titleStyle (fontFamily "Arial" # fontSize "24pt" # fontWeight "bold")
@@ -55,14 +55,51 @@ instance Styles String where
   a # b = a ++ "\n" ++ b
 
 instance Attributes String where
-  fontFamily f = "font-family: " ++ f ++ "; "
+  fontFamily s = "font-family: " ++ s ++ "; "
   fontSize s = "font-size: " ++ s ++ "; "
   fontStyle s = "font-style: " ++ s ++ "; "
   fontWeight s = "font-weight: " ++ s ++ "; "
   color c = "color: " ++ c ++ "; "
   backgroundColor c = "background-color: " ++ c ++ "; "
-  margin t r b l = "margin: " ++ show t ++ "px " ++ show r ++ "px " ++ show b ++ "px " ++ show l ++ "px; "
-  indent i = "text-indent: " ++ show i ++ "px; "
+  margin t r b l = "margin: " ++ t  ++ r  ++ b  ++ l ++ "; "
+  indent i = "text-indent: " ++ i ++ "px; "
 
 styleSheet :: String -> String
 styleSheet = id
+
+f :: String -> String -> IO String -> IO String
+f b a s = do
+  s' <- s
+  return $ b ++ s' ++ a
+
+instance Styles (IO String) where
+  bodyStyle = f "body {" "}"
+  titleStyle = f "h1 {" "}"
+  subtitleStyle = f "h2 {" "}"
+  headingStyle = f "h3 {" "}"
+  paragraphStyle = f "p {" "}"
+  dropcapStyle = f ".dropcap {" "}"
+  preStyle = f "pre {" "}"
+  emphasisStyle = f "em {" "}"
+  strongStyle = f "strong {" "}"
+  boxStyle = f ".box {" "}"
+  itemizeStyle = f "ul {" "}"
+  enumerateStyle = f "ol {" "}"
+  itemStyle = f "li {" "}"
+  tableStyle = f "table {" "}"
+  rowStyle = f "tr {" "}"
+  cellStyle = f "td {" "}"
+  a # b = do
+    a' <- a
+    b' <- b
+    return $ a' ++ "\n" ++ b'
+
+instance Attributes (IO String) where
+  fontFamily s = return $ "font-family: " ++ s ++ "; "
+  fontSize s = return $ "font-size: " ++ s ++ "; "
+  fontStyle s = return $ "font-style: " ++ s ++ "; "
+  fontWeight s = return $ "font-weight: " ++ s ++ "; "
+  color c = return $ "color: " ++ c ++ "; "
+  backgroundColor c = return $ "background-color: " ++ c ++ "; "
+  margin t r b l = return $ "margin: " ++ t  ++ r  ++ b  ++ l ++ "; "
+  indent i = return $ "text-indent: " ++ i ++ "px; "
