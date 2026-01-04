@@ -10,3 +10,6 @@ instance File (IO String) where
     c <- content
     writeFile name c
     return name
+
+run :: IO String -> IO String
+run = id

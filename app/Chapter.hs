@@ -38,7 +38,7 @@ class Table repr where
 
 instance Chapter String where
   title str = ("<h1>" ++ str ++ "</h1>")
-  subtitle str = ("<strong>" ++ str ++ "</strong>")
+  subtitle str = ("<div class=\"subtitle\">" ++ str ++ "</div>")
   heading str = ("<h2>" ++ str ++ "</h2>")
   paragraph content = ("<p>" ++ content ++ "</p>")
   dropcap content = ("<div class=\"dropcap\">" ++ content ++ "</div>")
@@ -61,7 +61,7 @@ instance Table String where
 
 instance Chapter (IO String) where
   title str = return ("<h1>" ++ str ++ "</h1>")
-  subtitle str = return ("<strong>" ++ str ++ "</strong>")
+  subtitle str = return ("<div class=\"subtitle\">" ++ str ++ "</div>")
   heading str = return ("<h2>" ++ str ++ "</h2>")
   paragraph content = do
     c <- content

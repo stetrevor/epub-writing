@@ -37,8 +37,8 @@ class Attributes repr where
 instance Styles String where
   bodyStyle s = "body {" ++ s ++ "}"
   titleStyle s = "h1 {" ++ s ++ "}"
-  subtitleStyle s = "h2 {" ++ s ++ "}"
-  headingStyle s = "h3 {" ++ s ++ "}"
+  subtitleStyle s = ".subtitle {" ++ s ++ "}"
+  headingStyle s = "h2 {" ++ s ++ "}"
   paragraphStyle s = "p {" ++ s ++ "}"
   dropcapStyle s = ".dropcap {" ++ s ++ "}"
   preStyle s = "pre {" ++ s ++ "}"
@@ -76,8 +76,8 @@ f b a s = do
 instance Styles (IO String) where
   bodyStyle = f "body {" "}"
   titleStyle = f "h1 {" "}"
-  subtitleStyle = f "h2 {" "}"
-  headingStyle = f "h3 {" "}"
+  subtitleStyle = f ".subtitle {" "}"
+  headingStyle = f "h2 {" "}"
   paragraphStyle = f "p {" "}"
   dropcapStyle = f ".dropcap {" "}"
   preStyle = f "pre {" "}"
