@@ -50,8 +50,8 @@ instance Chapter String where
   a # b = a ++ b
 
 instance List String where
-  itemize contents = "<ul>" ++ concatMap (\x -> "<li>" ++ x ++ "</li>") contents ++ "</ul>"
-  enumerate contents = "<ol>" ++ concatMap (\x -> "<li>" ++ x ++ "</li>") contents ++ "</ol>"
+  itemize contents = "<ul>" ++ unwords contents ++ "</ul>"
+  enumerate contents = "<ol>" ++ unwords contents ++ "</ol>"
   item content = "<li>" ++ content ++ "</li>"
 
 instance Table String where
@@ -81,10 +81,10 @@ instance Chapter (IO String) where
 instance List (IO String) where
   itemize contents = do
     cs <- sequence contents
-    return ("<ul>" ++ concatMap (\x -> "<li>" ++ x ++ "</li>") cs ++ "</ul>")
+    return ("<ul>" ++ unwords cs ++ "</ul>")
   enumerate contents = do
     cs <- sequence contents
-    return ("<ol>" ++ concatMap (\x -> "<li>" ++ x ++ "</li>") cs ++ "</ol>")
+    return ("<ol>" ++ unwords cs ++ "</ol>")
   item content = do
     c <- content
     return ("<li>" ++ c ++ "</li>")
