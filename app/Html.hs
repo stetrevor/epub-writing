@@ -5,7 +5,7 @@ module Html where
 import Book (Chapter (..), List (..), Table (..))
 
 class Html repr where
-  html :: String {- title -} -> [String {- stylesheet links -}] -> repr -> repr
+  html :: String {- title -} -> repr -> repr
 
 newtype HtmlRepr = HtmlRepr String
 
@@ -28,9 +28,8 @@ instance List HtmlRepr where
   item (HtmlRepr content) = HtmlRepr ("<li>" ++ content ++ "</li>")
 
 instance Html HtmlRepr where
-  html titleStr stylesheets (HtmlRepr body) =
-    let styleLinks = concatMap (\link -> "<link rel=\"stylesheet\" href=\"" ++ link ++ "\">") stylesheets
-    in HtmlRepr ("<!DOCTYPE html><html><head><title>" ++ titleStr ++ "</title>" ++ styleLinks ++ "</head><body>" ++ body ++ "</body></html>")
+  html titleStr (HtmlRepr body) =
+    HtmlRepr ("<!DOCTYPE html><html><head><title>" ++ titleStr ++ "</title><link rel=\"stylesheet\" href=\"stylesheet.css\"></head><body>" ++ body ++ "</body></html>")
 
 instance Table HtmlRepr where
   table rows = HtmlRepr ("<table>" ++ concatMap (\(HtmlRepr x) -> x) rows ++ "</table>")

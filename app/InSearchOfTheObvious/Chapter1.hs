@@ -2,18 +2,18 @@ module InSearchOfTheObvious.Chapter1 where
 
 import Book
     ( List(..),
-      Chapter((#), subtitle, dropcap, box, heading, emphasis, subheading, text),
+      Chapter((#), title, subtitle, dropcap, box, heading, emphasis, heading, text),
       section,
       p,
       p2 )
 import Html (Html (..))
 
 doc :: (Html repr, Chapter repr, List repr) => repr
-doc = html "In Search of the Obvious" ["styles.css"] chapter
+doc = html "In Search of the Obvious" chapter
 
 chapter :: (Chapter repr, List repr) => repr
 chapter = section [
-  heading "Chapter 1: In Search of the Obvious",
+  title "Chapter 1: In Search of the Obvious",
   subtitle "This is the most important chapter in the book. It is simple, profound, and contains a secret that few know of . . . and someone else wrote most of it.",
   dropcap $ p2 $ text "Whenever I travel around the world, I'm often asked the same question: \"What are your favorite books?\" Well, I'm going to let you in on a secret. The best book that I have ever read on marketing is one that was written over 90 years ago in 1916. And here's the good news. It is only 40 pages long, it contains no jargon or graphs or complex research. In fact, it's more like a pamphlet. Now the bad news. It's not easy to find and could be called a collector's item.",
   p2 $ text "The book is titled: " # emphasis "Obvious Adams. The Story of a Successful Businessman" # text " and it's written by Robert R. Updegraff. The book was an instant hit and a reviewer wrote in the New York Times, \"The young man who is going to seek his fortune in the advertising business should have" # emphasis "Obvious Adams" # text " for a handbook. Indeed, any young man who is going to seek his fortune in anything might be aided by the common sense and business acumen displayed in this little volume.\"",
@@ -60,7 +60,7 @@ chapter = section [
 
   p "Well, the rest of this book will take you for a trip through the current business world to show you that what Robert Updegraff wrote in 1916 is still very meaningful today. In fact, when you consider marketing's mess, it's even more meaningful. But, before that, let's pause and talk about common sense and how it will help you in your search.",
 
-  subheading "Common Sense Is Your Guide",
+  heading "Common Sense Is Your Guide",
 
   p "Abraham Lincoln offered some brilliant advice on figuring out what to do: \"You must draw on language, logic, and simple common sense to determine essential issues and establish a concrete course of action.\" Unfortunately, business executives often leave their common sense out in the parking lot when they come to work.",
 
