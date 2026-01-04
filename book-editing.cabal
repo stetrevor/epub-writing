@@ -67,6 +67,7 @@ executable book-editing
     File
     Html
     InSearchOfTheObvious.Chapter1
+    InSearchOfTheObvious.Files
     InSearchOfTheObvious.Styles
     Styles
 

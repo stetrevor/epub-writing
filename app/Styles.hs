@@ -30,10 +30,9 @@ class Attributes repr where
   color :: String -> repr
   backgroundColor :: String -> repr
   margin :: String -> String -> String -> String -> repr
+  padding :: String -> String -> String -> String -> repr
   indent :: String -> repr
-
-styles :: (Styles repr, Attributes repr) => repr
-styles = bodyStyle (fontSize "12pt") # titleStyle (fontFamily "Arial" # fontSize "24pt" # fontWeight "bold")
+  border :: String -> repr
 
 instance Styles String where
   bodyStyle s = "body {" ++ s ++ "}"
@@ -52,7 +51,7 @@ instance Styles String where
   tableStyle s = "table {" ++ s ++ "}"
   rowStyle s = "tr {" ++ s ++ "} "
   cellStyle s = "td {" ++ s ++"} "
-  a # b = a ++ "\n" ++ b
+  a # b = a ++ b
 
 instance Attributes String where
   fontFamily s = "font-family: " ++ s ++ "; "
@@ -61,8 +60,10 @@ instance Attributes String where
   fontWeight s = "font-weight: " ++ s ++ "; "
   color c = "color: " ++ c ++ "; "
   backgroundColor c = "background-color: " ++ c ++ "; "
-  margin t r b l = "margin: " ++ t  ++ r  ++ b  ++ l ++ "; "
+  margin t r b l = "margin: " ++ t ++ " " ++ r  ++ " " ++ b  ++ " " ++ l ++ "; "
+  padding t r b l = "padding: " ++ t ++ " " ++ r  ++ " " ++ b  ++ " " ++ l ++ "; "
   indent i = "text-indent: " ++ i ++ "px; "
+  border s = "border: " ++ s ++ "; "
 
 styleSheet :: String -> String
 styleSheet = id
@@ -89,10 +90,7 @@ instance Styles (IO String) where
   tableStyle = f "table {" "}"
   rowStyle = f "tr {" "}"
   cellStyle = f "td {" "}"
-  a # b = do
-    a' <- a
-    b' <- b
-    return $ a' ++ "\n" ++ b'
+  a # b = liftA2 (++) a b
 
 instance Attributes (IO String) where
   fontFamily s = return $ "font-family: " ++ s ++ "; "
@@ -101,5 +99,10 @@ instance Attributes (IO String) where
   fontWeight s = return $ "font-weight: " ++ s ++ "; "
   color c = return $ "color: " ++ c ++ "; "
   backgroundColor c = return $ "background-color: " ++ c ++ "; "
-  margin t r b l = return $ "margin: " ++ t  ++ r  ++ b  ++ l ++ "; "
+  margin t r b l = return $ "margin: " ++ t ++ " " ++ r  ++ " " ++ b  ++ " " ++ l ++ "; "
+  padding t r b l = return $ "padding: " ++ t ++ " " ++ r  ++ " " ++ b  ++ " " ++ l ++ "; "
   indent i = return $ "text-indent: " ++ i ++ "px; "
+  border s = return $ "border: " ++ s ++ "; "
+
+styleList :: (Styles repr, Attributes repr) => [repr] -> repr
+styleList = foldr1 (#)
