@@ -1,9 +1,9 @@
 module Book where
 
 class Chapter repr where
-  heading :: String -> repr
+  title :: String -> repr
   subtitle :: String -> repr
-  subheading :: String -> repr
+  heading :: String -> repr
   paragraph :: repr -> repr
   dropcap :: repr -> repr
   text :: String -> repr
@@ -30,6 +30,6 @@ class List repr where
   item  :: repr -> repr
 
 class Table repr where
-  table :: [[repr]] -> repr
+  table :: [repr] -> repr
   row :: [repr] -> repr
   cell :: repr -> repr
