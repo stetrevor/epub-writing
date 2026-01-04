@@ -1,6 +1,6 @@
 {-# LANGUAGE TypeSynonymInstances #-}
 {-# LANGUAGE FlexibleInstances #-}
-module Style where
+module Styles where
 
 class Styles repr where
   bodyStyle :: repr -> repr
