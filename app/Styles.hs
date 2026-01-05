@@ -8,6 +8,7 @@ class Styles repr where
   subtitleStyle :: repr -> repr
   headingStyle :: repr -> repr
   paragraphStyle :: repr -> repr
+  paragraphIndent :: repr -> repr
   dropcapStyle :: repr -> repr
   preStyle :: repr -> repr
   emphasisStyle :: repr -> repr
@@ -40,6 +41,7 @@ instance Styles String where
   subtitleStyle s = ".subtitle {" ++ s ++ "}"
   headingStyle s = "h2 {" ++ s ++ "}"
   paragraphStyle s = "p {" ++ s ++ "}"
+  paragraphIndent s = "p + p {" ++ s ++"}"
   dropcapStyle s = ".dropcap {" ++ s ++ "}"
   preStyle s = "pre {" ++ s ++ "}"
   emphasisStyle s = "em {" ++ s ++ "}"
@@ -79,6 +81,7 @@ instance Styles (IO String) where
   subtitleStyle = f ".subtitle {" "}"
   headingStyle = f "h2 {" "}"
   paragraphStyle = f "p {" "}"
+  paragraphIndent = f "p + p {" "}"
   dropcapStyle = f ".dropcap {" "}"
   preStyle = f "pre {" "}"
   emphasisStyle = f "em {" "}"
@@ -101,7 +104,7 @@ instance Attributes (IO String) where
   backgroundColor c = return $ "background-color: " ++ c ++ "; "
   margin t r b l = return $ "margin: " ++ t ++ " " ++ r  ++ " " ++ b  ++ " " ++ l ++ "; "
   padding t r b l = return $ "padding: " ++ t ++ " " ++ r  ++ " " ++ b  ++ " " ++ l ++ "; "
-  indent i = return $ "text-indent: " ++ i ++ "px; "
+  indent i = return $ "text-indent: " ++ i ++ "; "
   border s = return $ "border: " ++ s ++ "; "
 
 styleList :: (Styles repr, Attributes repr) => [repr] -> repr
