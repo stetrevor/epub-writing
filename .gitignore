@@ -23,3 +23,5 @@ cabal.project.local~
 .ghc.environment.*
 sample/
 .DS_Store
+flow.epub.zip/
+InSearchOfTheObvious/
