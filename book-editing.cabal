@@ -64,6 +64,7 @@ executable book-editing
   -- Modules included in this executable, other than Main.
   other-modules:
     Chapter
+    ContainerXml
     File
     Html
     InSearchOfTheObvious.Chapter1
@@ -76,7 +77,10 @@ executable book-editing
   -- other-extensions:
 
   -- Other library packages from which modules are imported.
-  build-depends:    base ^>=4.20.0.0
+  build-depends:
+    , base       ^>=4.20.0.0
+    , directory
+    , filepath
 
   -- Directories containing source files.
   hs-source-dirs:   app
