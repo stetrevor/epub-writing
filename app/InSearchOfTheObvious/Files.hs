@@ -1,7 +1,7 @@
 module InSearchOfTheObvious.Files where
 import File
 import Html
-import Chapter ( List, Chapter )
+import Chapter ( List (..), Chapter (..) )
 import Styles ( Styles, Attributes )
 import InSearchOfTheObvious.Chapter1 (doc)
 import InSearchOfTheObvious.Styles (styles)
@@ -10,6 +10,7 @@ import ContainerXml (containerXml)
 import Data.Foldable (traverse_)
 import ContentOpf (contentOpf, Manifest (..), Spine (..), ContentOpf, Metadata (..))
 import Prelude hiding (id)
+import Toc (tocXhtml, Toc)
 import Base (Base(..))
 
 chapter1 :: (File repr, Html repr, Chapter repr, List repr) => repr
@@ -22,17 +23,22 @@ opf :: (File repr, ContentOpf repr, Metadata repr, Manifest repr, Spine repr, Ba
 opf = file "OEBPS/content.opf" (contentOpf metadata' manifest' spine')
   where
     metadata' = metadata $
-                  title "In Search of the Obvious" #
-                  language "en" #
-                  identifier "bookid" "urn:uuid:12345" #
+                  ContentOpf.title "In Search of the Obvious" Base.#
+                  language "en" Base.#
+                  identifier "bookid" "urn:uuid:12345" Base.#
                   modified "2024-06-01T12:00:00Z"
     manifest' = manifest
-                  [ item (id "chapter1") (href "Chapter1.html") (mediaType "application/xhtml+xml")
-                  , item (id "stylesheet") (href "stylesheet.css") (mediaType "text/css")
+                  [ ContentOpf.item (id "chapter1") (href "Chapter1.html") (mediaType "application/xhtml+xml")
+                  , ContentOpf.item (id "stylesheet") (href "stylesheet.css") (mediaType "text/css")
                   ]
     spine' = spine
                   [ itemref "chapter1"
                   ]
 
+toc :: (File repr, Toc repr, Html repr, Chapter repr, List repr) => repr
+toc = file "OEBPS/toc.xhtml" $ tocXhtml nav
+  where
+    nav = enumerate [ Chapter.item $ link "Chapter1.html" "Chapter 1" ]
+
 generateFiles :: IO ()
-generateFiles = traverse_ (\n -> (run (directory "InSearchOfTheObvious" n) >>= putStrLn)) [chapter1, stylesheet, mimetype, containerXml, opf]
+generateFiles = traverse_ (\n -> (run (directory "InSearchOfTheObvious" n) >>= putStrLn)) [chapter1, stylesheet, mimetype, containerXml, opf, toc]

@@ -2,17 +2,16 @@ module InSearchOfTheObvious.Chapter1 where
 
 import Chapter
     ( List(..),
-      Chapter((#), title, subtitle, dropcap, box, heading, emphasis, heading, text),
-      section,
+      Chapter(..),
       p,
-      p2 )
+      p2, section' )
 import Html (Html (..))
 
 doc :: (Html repr, Chapter repr, List repr) => repr
 doc = html "In Search of the Obvious" chapter
 
 chapter :: (Chapter repr, List repr) => repr
-chapter = section [
+chapter = section' [
   title "Chapter 1: In Search of the Obvious",
   subtitle "This is the most important chapter in the book. It is simple, profound, and contains a secret that few know of . . . and someone else wrote most of it.",
   dropcap $ p2 $ text "Whenever I travel around the world, I'm often asked the same question: \"What are your favorite books?\" Well, I'm going to let you in on a secret. The best book that I have ever read on marketing is one that was written over 90 years ago in 1916. And here's the good news. It is only 40 pages long, it contains no jargon or graphs or complex research. In fact, it's more like a pamphlet. Now the bad news. It's not easy to find and could be called a collector's item.",
@@ -21,7 +20,7 @@ chapter = section [
   p "Interestingly, when presented with a simple, obvious strategy, many clients are not impressed. They are often looking for some clever, not-so-obvious idea. What I often hear is something like, \"That's something we already know. Is the solution that simple?\" I then have to go into my \"evident speech\" which goes like this: \"You're right, it is evident. But if it's evident to you, it will also be evident to your customers, which is why it will work.\"",
   p "Updegraff warned of this reaction when he wrote, \"The trouble is, the obvious is apt to be so simple and commonplace that it has no appeal to the imagination. We all like clever ideas and ingenious plans that make good lunch-table talk at the club. There is something about the obvious that is—well, so very obvious!\"",
   p "To give you a taste of Updegraff's wisdom, here are his guidelines in that search for the obvious.",
-  box $ section [
+  box $ section' [
     heading "Five Tests of Obviousness",
     p2 $ emphasis "THE FIRST TEST OF OBVIOUSNESS" # text " I borrowed from Kettering of General Motors, who had it placed on the wall of the General Motors Research Building in Dayton:",
 
