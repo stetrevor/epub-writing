@@ -5,10 +5,10 @@ import Chapter
       Chapter(..),
       p,
       p2, section' )
-import Html (Html (..))
+import File (Xhtml (..))
 
-doc :: (Html repr, Chapter repr, List repr) => repr
-doc = html "In Search of the Obvious" chapter
+doc :: (Xhtml repr, Chapter repr, List repr) => repr
+doc = xhtml "In Search of the Obvious" chapter
 
 chapter :: (Chapter repr, List repr) => repr
 chapter = section' [

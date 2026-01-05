@@ -28,3 +28,11 @@ writeFileAndCreateDir name content = do
 
 run :: IO String -> IO String
 run = id
+
+class Xhtml repr where
+  xhtml :: String -> repr -> repr
+
+instance Xhtml (IO String) where
+  xhtml titleStr body = do
+    b <- body
+    return ("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:epub=\"http://www.idpf.org/2007/ops\">\n<head><meta charset=\"UTF-8\" />\n<title>" ++ titleStr ++ "</title>\n<link rel=\"stylesheet\" type=\"text/css\" href=\"stylesheet.css\" />\n</head>\n<body>\n" ++ b ++ "\n</body>\n</html>")

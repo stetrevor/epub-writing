@@ -1,6 +1,5 @@
 module InSearchOfTheObvious.Files where
-import File
-import Html
+import File ( File(..), run, Xhtml )
 import Chapter ( List (..), Chapter (..) )
 import Styles ( Styles, Attributes )
 import InSearchOfTheObvious.Chapter1 (doc)
@@ -13,8 +12,8 @@ import Prelude hiding (id)
 import Toc (tocXhtml, Toc)
 import Base (Base(..))
 
-chapter1 :: (File repr, Html repr, Chapter repr, List repr) => repr
-chapter1 = file "OEBPS/Chapter1.html" doc
+chapter1 :: (File repr, Xhtml repr, Chapter repr, List repr) => repr
+chapter1 = file "OEBPS/Chapter1.xhtml" doc
 
 stylesheet :: (File repr, Styles repr, Attributes repr) => repr
 stylesheet = file "OEBPS/stylesheet.css" styles
@@ -28,17 +27,17 @@ opf = file "OEBPS/content.opf" (contentOpf metadata' manifest' spine')
                   identifier "bookid" "urn:uuid:12345" Base.#
                   modified "2024-06-01T12:00:00Z"
     manifest' = manifest
-                  [ ContentOpf.item (id "chapter1") (href "Chapter1.html") (mediaType "application/xhtml+xml")
+                  [ ContentOpf.item (id "chapter1") (href "Chapter1.xhtml") (mediaType "application/xhtml+xml")
                   , ContentOpf.item (id "stylesheet") (href "stylesheet.css") (mediaType "text/css")
                   ]
     spine' = spine
                   [ itemref "chapter1"
                   ]
 
-toc :: (File repr, Toc repr, Html repr, Chapter repr, List repr) => repr
+toc :: (File repr, Toc repr, Xhtml repr, Chapter repr, List repr) => repr
 toc = file "OEBPS/toc.xhtml" $ tocXhtml nav
   where
-    nav = enumerate [ Chapter.item $ link "Chapter1.html" "Chapter 1" ]
+    nav = enumerate [ Chapter.item $ link "Chapter1.xhtml" "Chapter 1" ]
 
 generateFiles :: IO ()
 generateFiles = traverse_ (\n -> (run (directory "InSearchOfTheObvious" n) >>= putStrLn)) [chapter1, stylesheet, mimetype, containerXml, opf, toc]

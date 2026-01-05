@@ -68,7 +68,6 @@ executable book-editing
     ContainerXml
     ContentOpf
     File
-    Html
     InSearchOfTheObvious.Chapter1
     InSearchOfTheObvious.Files
     InSearchOfTheObvious.Styles
