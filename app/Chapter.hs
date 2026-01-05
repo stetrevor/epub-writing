@@ -13,12 +13,14 @@ class Chapter repr where
   emphasis :: String -> repr
   strong :: String -> repr
   box :: repr -> repr
+  link :: String -> String -> repr
+  section :: repr -> repr
   (#) :: repr -> repr -> repr
 
 infixr 5 #
 
-section :: Chapter repr => [repr] -> repr
-section = foldr1 (#)
+section' :: Chapter repr => [repr] -> repr
+section' = section . foldr1 (#)
 
 p :: Chapter repr => String -> repr
 p = paragraph . text
@@ -35,29 +37,6 @@ class Table repr where
   table :: [repr] -> repr
   row :: [repr] -> repr
   cell :: repr -> repr
-
-instance Chapter String where
-  title str = ("<h1>" ++ str ++ "</h1>")
-  subtitle str = ("<div class=\"subtitle\">" ++ str ++ "</div>")
-  heading str = ("<h2>" ++ str ++ "</h2>")
-  paragraph content = ("<p>" ++ content ++ "</p>")
-  dropcap content = ("<div class=\"dropcap\">" ++ content ++ "</div>")
-  text str = str
-  pre str = ("<pre>" ++ str ++ "</pre>")
-  emphasis content = ("<em>" ++ content ++ "</em>")
-  strong content = ("<strong>" ++ content ++ "</strong>")
-  box content = ("<div class=\"box\">" ++ content ++ "</div>")
-  a # b = a ++ b
-
-instance List String where
-  itemize contents = "<ul>" ++ unwords contents ++ "</ul>"
-  enumerate contents = "<ol>" ++ unwords contents ++ "</ol>"
-  item content = "<li>" ++ content ++ "</li>"
-
-instance Table String where
-  table rows = "<table>" ++ concatMap (\x -> x) rows ++ "</table>"
-  row cells = "<tr>" ++ concatMap (\x -> x) cells ++ "</tr>"
-  cell content = "<td>" ++ content ++ "</td>"
 
 instance Chapter (IO String) where
   title str = return ("<h1>" ++ str ++ "</h1>")
@@ -76,6 +55,10 @@ instance Chapter (IO String) where
   box content = do
     c <- content
     return ("<div class=\"box\">" ++ c ++ "</div>")
+  link href label = return ("<a href=\"" ++ href ++ "\">" ++ label ++ "</a>")
+  section content = do
+    c <- content
+    return ("<section>" ++ c ++ "</section>")
   a # b = liftA2 (++) a b
 
 instance List (IO String) where
