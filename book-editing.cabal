@@ -69,6 +69,7 @@ executable book-editing
     InSearchOfTheObvious.Chapter1
     InSearchOfTheObvious.Files
     InSearchOfTheObvious.Styles
+    Mimetype
     Styles
 
   -- LANGUAGE extensions used by modules in this package.
