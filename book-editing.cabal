@@ -68,6 +68,7 @@ executable book-editing
     ContainerXml
     ContentOpf
     Doc
+    DryRun
     Epub
     File
     InSearchOfTheObvious.Chapter1
@@ -76,6 +77,7 @@ executable book-editing
     Mimetype
     Path
     Styles
+    Test
     Toc
 
   -- LANGUAGE extensions used by modules in this package.

@@ -6,8 +6,5 @@ class Base repr where
 
 infixr 5 #
 
-instance Base (IO String) where
-  a # b = liftA2 (++) a b
-
 instance Base [String] where
   a # b = a ++ b
