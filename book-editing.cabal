@@ -67,11 +67,14 @@ executable book-editing
     Chapter
     ContainerXml
     ContentOpf
+    Doc
+    Epub
     File
     InSearchOfTheObvious.Chapter1
     InSearchOfTheObvious.Files
     InSearchOfTheObvious.Styles
     Mimetype
+    Path
     Styles
     Toc
 
@@ -83,6 +86,7 @@ executable book-editing
     , base       ^>=4.20.0.0
     , directory
     , filepath
+    , zip
 
   -- Directories containing source files.
   hs-source-dirs:   app
