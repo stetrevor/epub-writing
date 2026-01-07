@@ -4,7 +4,6 @@ import Base (Base (..))
 
 class Doc repr where
   empty :: repr
-  nav :: repr -> repr
   enumerate :: repr -> repr
   item :: repr -> repr
   link :: String {- href -} -> String {- label -} -> repr
@@ -33,20 +32,3 @@ italic = emphasis . text
 
 bold :: Doc repr => String -> repr
 bold = strong . text
-
-instance Doc [String] where
-  empty = []
-  nav items = ["<nav>" ++ concat items ++ "</nav>"]
-  enumerate item1 = ["<ol>"] ++ item1 ++ ["</ol>"]
-  item xs = ["<li>" ++ concat xs ++ "</li>"]
-  link href label = ["<a href=\"" ++ href ++ "\">" ++ label ++ "</a>"]
-  title str = ["<h1>" ++ str ++ "</h1>"]
-  subtitle str = ["<div class=\"subtitle\">" ++ str ++ "</div>"]
-  heading str = ["<h2>" ++ str ++ "</h2>"]
-  paragraph content = ["<p>"] ++ content ++ ["</p>"]
-  dropcap content = ["<div class=\"dropcap\">"] ++ content ++ ["</div>"]
-  text str = [str]
-  pre str = ["<pre>" ++ str ++ "</pre>"]
-  emphasis content = ["<em>"] ++ content ++ ["</em>"]
-  strong content = ["<strong>"] ++ content ++ ["</strong>"]
-  box content = ["<div class=\"box\">"] ++ content ++ ["</div>"]
