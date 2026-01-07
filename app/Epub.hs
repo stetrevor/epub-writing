@@ -8,7 +8,6 @@ class Epub repr where
   epub :: String -> repr -> repr
   mimetype :: repr
   containerxml :: repr
-  toc :: repr -> repr
   nav :: repr -> repr
   opf :: repr -> repr -> repr -> repr
   metadata :: repr -> repr
@@ -23,6 +22,9 @@ class Epub repr where
   xhtml :: String {- name -} -> String {- title -} -> repr -> repr
   stylesheet :: repr -> repr
 
+toc :: (Base repr, Epub repr, Doc repr) => [repr] -> repr
+toc xs = xhtml "toc.xhtml" "Table of Content" (Doc.title "Table of Content" # (nav . enumerate . foldr1 (#) $ xs))
+
 -- Those are the visible interfaces
 book :: (Epub repr, Doc repr, Base repr, Styles repr, Attributes repr) => repr
 book = epub "InSearchOfTheObvious" $
@@ -30,6 +32,6 @@ book = epub "InSearchOfTheObvious" $
     (manifest $ (mitem "id:ch1" "application/xhtml+xml" $ xhtml "Chapter1.xhtml" "Chapter 1" (Doc.title "Chapter 1")) # 
       (mitem "id:css" "text/css" $ stylesheet (titleStyle (fontFamily "sans-serif")))) 
     (spine $ idref "chapter1"))
-  # (toc $ nav $ enumerate $ item (link "Chapter1.xhtml" "Chapter 1"))
+  # (toc [item (link "Chapter1.xhtml" "Chapter 1")])
   # mimetype
   # containerxml
