@@ -17,21 +17,18 @@ class Epub repr where
   modified :: String -> repr
   manifest :: repr -> repr
   mitem :: String {- id -} -> String {- media type -} -> repr -> repr
+  toc :: repr -> repr
   spine :: repr -> repr
   idref :: String -> repr
   xhtml :: String {- name -} -> String {- title -} -> repr -> repr
   stylesheet :: repr -> repr
 
-toc :: (Base repr, Epub repr, Doc repr) => [repr] -> repr
-toc xs = xhtml "toc.xhtml" "Table of Content" (Doc.title "Table of Content" # (nav . enumerate . foldr1 (#) $ xs))
-
 -- Those are the visible interfaces
 book :: (Epub repr, Doc repr, Base repr, Styles repr, Attributes repr) => repr
-book = epub "InSearchOfTheObvious" $
-  (opf (metadata (Epub.title "In Search of the Obvious" # language "en" # identifier "urn:uuid:12345678-1234-1234-1234-123456789012" # modified "2024-06-01T12:00:00Z"))
-    (manifest $ (mitem "id:ch1" "application/xhtml+xml" $ xhtml "Chapter1.xhtml" "Chapter 1" (Doc.title "Chapter 1")) # 
-      (mitem "id:css" "text/css" $ stylesheet (titleStyle (fontFamily "sans-serif")))) 
-    (spine $ idref "chapter1"))
-  # (toc [item (link "Chapter1.xhtml" "Chapter 1")])
-  # mimetype
+book = epub "DemoEpub3" $ 
+  (opf 
+    (metadata (Epub.title "A Demo of Epub3" # language "en" # identifier "urn:uuid:12345678-1234-1234-1234-123456789012" # modified "2024-06-01T12:00:00Z"))
+    (manifest $ (mitem "ch1" "application/xhtml+xml" $ xhtml "Chapter1.xhtml" "Chapter 1" (Doc.title "Chapter 1")) # 
+      (mitem "css" "text/css" $ stylesheet (titleStyle (fontFamily "sans-serif"))) # (toc . xhtml "toc.xhtml" "Table of Content" $ (Doc.title "Table of Content" # (nav $ enumerate $ item (link "Chapter1.xhtml" "Chapter 1")))))
+    (spine $ idref "ch1"))
   # containerxml

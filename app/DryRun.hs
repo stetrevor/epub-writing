@@ -6,26 +6,32 @@ import Doc (Doc (..))
 import Styles (Styles (..), Attributes (..))
 import Prelude hiding (div)
 
-data DryRun = DryRun { result :: [(String {- name -}, String {- content -})], acc :: String } deriving Show
+data DryRun = DryRun { files :: [(String {- name -}, String {- content -})], acc :: String, epubF :: (String {- name -}, String {- directory -}) } deriving Show
+
+emptyDR :: DryRun
+emptyDR = DryRun { files=[], acc="", epubF=("", "") }
 
 updateAcc :: (DryRun -> String) -> DryRun -> DryRun
-updateAcc f dr = DryRun { result = result dr, acc = f dr }
+updateAcc f dr = dr { acc = f dr }
 
 fromAcc :: String -> DryRun
-fromAcc = DryRun []
+fromAcc s = emptyDR { acc=s }
+
+fromFile :: String -> String -> DryRun
+fromFile n c = emptyDR { files=[(n, c)] }
 
 dryRun :: DryRun -> DryRun
 dryRun = id
 
 instance Base DryRun where
-  (DryRun a1 a2) # (DryRun b1 b2) = DryRun (a1 ++ b1) (a2 ++ b2)
+  (DryRun a1 a2 (a3, a4)) # (DryRun b1 b2 (b3, b4)) = DryRun (a1 ++ b1) (a2 ++ b2) (a3 ++ b3, a4 ++ b4)
 
 instance Epub DryRun where
-  epub d dr = DryRun (result dr ++ [(d ++ ".epub", "")]) ""
-  mimetype = DryRun [("mimetype", "application/epub+zip")] ""
-  containerxml = DryRun [("META-INF/container.xml", "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<container version=\"1.0\" xmlns=\"urn:oasis:names:tc:opendocument:xmlns:container\">\n  <rootfiles>\n    <rootfile full-path=\"OEBPS/content.opf\" media-type=\"application/oebps-package+xml\"/>\n  </rootfiles>\n</container>\"")] ""
+  epub d dr = dr { acc="", epubF=(d ++ ".epub", d) }
+  mimetype = fromFile "mimetype" "application/epub+zip"
+  containerxml = fromFile "META-INF/container.xml" "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<container version=\"1.0\" xmlns=\"urn:oasis:names:tc:opendocument:xmlns:container\">\n  <rootfiles>\n    <rootfile full-path=\"OEBPS/content.opf\" media-type=\"application/oebps-package+xml\"/>\n  </rootfiles>\n</container>"
   nav = updateAcc (\x -> "<nav epub:type=\"toc\">\n" ++ acc x ++ "</nav>\n")
-  opf md mf sp = DryRun (result md ++ result mf ++ result sp ++ [("OEBPS/content.opf", c)]) ""
+  opf md mf sp = emptyDR { files=files md ++ files mf ++ files sp ++ [("OEBPS/content.opf", c)], acc=c }
     where
       c = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" ++
              "<package xmlns=\"http://www.idpf.org/2007/opf\" version=\"3.0\" unique-identifier=\"bookid\">\n" ++
@@ -40,10 +46,11 @@ instance Epub DryRun where
   modified m = fromAcc $ "  <meta property=\"dcterms:modified\">" ++ m ++ "</meta>\n"
   manifest = updateAcc (\x -> "<manifest>\n" ++ acc x ++ "</manifest>\n")
   mitem i t = updateAcc (\x -> "  <item id=\"" ++ i ++ "\" media-type=\"" ++ t ++ "\" href=\"" ++ acc x ++ "\"/>\n") -- filename is passed in through `acc`
-  spine = updateAcc (\x -> "<spin>\n" ++ acc x ++ "</spine>\n")
-  idref s = fromAcc $ "  <itemref idref=\"" ++ s ++ "/>\n"
-  xhtml n t dr = DryRun (result dr ++ [("OEBPS/" ++ n, "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:epub=\"http://www.idpf.org/2007/ops\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <title>" ++ t ++ "</title>\n  <link rel=\"stylesheet\" type=\"text/css\" href=\"stylesheet.css\" />\n</head>\n<body>\n" ++ acc dr ++ "</body>\n</html>\n")]) n -- pass filename
-  stylesheet c = DryRun (result c ++ [("OEBPS/stylesheet.css", acc c)]) "stylesheet.css" -- pass filename
+  toc = updateAcc (\x -> "  <item id=\"toc\" media-type=\"application/xhtml+xml\"  properties=\"nav\" " ++ "href=\"" ++ acc x ++ "\"/>\n") 
+  spine = updateAcc (\x -> "<spine>\n" ++ acc x ++ "</spine>\n")
+  idref s = fromAcc $ "  <itemref idref=\"" ++ s ++ "\"/>\n"
+  xhtml n t dr = dr { files=files dr ++ [("OEBPS/" ++ n, "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:epub=\"http://www.idpf.org/2007/ops\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <title>" ++ t ++ "</title>\n  <link rel=\"stylesheet\" type=\"text/css\" href=\"stylesheet.css\" />\n</head>\n<body>\n" ++ acc dr ++ "</body>\n</html>\n")], acc=n } -- pass filename
+  stylesheet dr = dr { files=files dr ++ [("OEBPS/stylesheet.css", acc dr)], acc="stylesheet.css" } -- pass filename
 
 tag :: String -> String -> String
 tag t s = "<" ++ t ++ ">" ++ s ++ "</" ++ t ++ ">\n"
