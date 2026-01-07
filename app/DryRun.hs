@@ -28,7 +28,6 @@ instance Base DryRun where
 
 instance Epub DryRun where
   epub d dr = dr { acc="", epubF=(d ++ ".epub", d) }
-  mimetype = fromFile "mimetype" "application/epub+zip"
   containerxml = fromFile "META-INF/container.xml" "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<container version=\"1.0\" xmlns=\"urn:oasis:names:tc:opendocument:xmlns:container\">\n  <rootfiles>\n    <rootfile full-path=\"OEBPS/content.opf\" media-type=\"application/oebps-package+xml\"/>\n  </rootfiles>\n</container>"
   nav = updateAcc (\x -> "<nav epub:type=\"toc\">\n" ++ acc x ++ "</nav>\n")
   opf md mf sp = emptyDR { files=files md ++ files mf ++ files sp ++ [("OEBPS/content.opf", c)], acc=c }

@@ -6,7 +6,6 @@ import Styles (Styles(titleStyle), Attributes (fontFamily))
 
 class Epub repr where
   epub :: String -> repr -> repr
-  mimetype :: repr
   containerxml :: repr
   nav :: repr -> repr
   opf :: repr -> repr -> repr -> repr
