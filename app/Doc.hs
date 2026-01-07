@@ -30,5 +30,11 @@ p2 = paragraph
 italic :: Doc repr => String -> repr
 italic = emphasis . text
 
+em :: Doc repr => String -> repr
+em = italic
+
 bold :: Doc repr => String -> repr
 bold = strong . text
+
+b :: Doc repr => String -> repr
+b = bold

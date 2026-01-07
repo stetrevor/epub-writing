@@ -1,6 +1,6 @@
 {-# LANGUAGE OverloadedStrings #-}
 module Run where
-import DryRun (DryRun (..))
+import DryRun (DryRun (..), dryRun)
 import System.FilePath (takeDirectory)
 import System.Directory (createDirectoryIfMissing)
 import Codec.Archive.Zip (createArchive, packDirRecur, addEntry, mkEntrySelector, CompressionMethod (..), withArchive)
@@ -18,3 +18,6 @@ run dr = do
       let d = takeDirectory n
       createDirectoryIfMissing True d
       writeFile n c
+
+createEpub :: DryRun -> IO ()
+createEpub = run . dryRun

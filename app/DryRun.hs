@@ -43,6 +43,7 @@ instance Epub DryRun where
   language l = fromAcc $ "  <dc:language>" ++ l ++ "</dc:language>\n"
   identifier i = fromAcc $ "  <dc:identifier id=\"bookid\">" ++ i ++ "</dc:identifier>\n"
   modified m = fromAcc $ "  <meta property=\"dcterms:modified\">" ++ m ++ "</meta>\n"
+  creator s = fromAcc $ "  <dc:creator>" ++ s ++ "</dc:creator>\n"
   manifest = updateAcc (\x -> "<manifest>\n" ++ acc x ++ "</manifest>\n")
   mitem i t = updateAcc (\x -> "  <item id=\"" ++ i ++ "\" media-type=\"" ++ t ++ "\" href=\"" ++ acc x ++ "\"/>\n") -- filename is passed in through `acc`
   toc = updateAcc (\x -> "  <item id=\"toc\" media-type=\"application/xhtml+xml\"  properties=\"nav\" " ++ "href=\"" ++ acc x ++ "\"/>\n") 
