@@ -42,8 +42,8 @@ instance Epub DryRun where
   mitem i t = updateAcc (\x -> "  <item id=\"" ++ i ++ "\" media-type=\"" ++ t ++ "\" href=\"" ++ acc x ++ "\"/>\n") -- filename is passed in through `acc`
   spine = updateAcc (\x -> "<spin>\n" ++ acc x ++ "</spine>\n")
   idref s = fromAcc $ "  <itemref idref=\"" ++ s ++ "/>\n"
-  xhtml n t dr = DryRun (result dr ++ [(n, "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:epub=\"http://www.idpf.org/2007/ops\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <title>" ++ t ++ "</title>\n  <link rel=\"stylesheet\" type=\"text/css\" href=\"stylesheet.css\" />\n</head>\n<body>\n" ++ acc dr ++ "</body>\n</html>\n")]) n -- pass filename
-  stylesheet c = DryRun (result c ++ [("stylesheet.css", acc c)]) "stylesheet.css" -- pass filename
+  xhtml n t dr = DryRun (result dr ++ [("OEBPS/" ++ n, "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:epub=\"http://www.idpf.org/2007/ops\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <title>" ++ t ++ "</title>\n  <link rel=\"stylesheet\" type=\"text/css\" href=\"stylesheet.css\" />\n</head>\n<body>\n" ++ acc dr ++ "</body>\n</html>\n")]) n -- pass filename
+  stylesheet c = DryRun (result c ++ [("OEBPS/stylesheet.css", acc c)]) "stylesheet.css" -- pass filename
 
 tag :: String -> String -> String
 tag t s = "<" ++ t ++ ">" ++ s ++ "</" ++ t ++ ">\n"
