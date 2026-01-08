@@ -66,6 +66,7 @@ instance Doc DryRun where
   title = fromAcc . tag "h1"
   subtitle = fromAcc . div "subtitle"
   heading = fromAcc . tag "h2"
+  subheading = fromAcc . tag "h3"
   paragraph = updateAcc $ tag "p" . acc
   dropcap = updateAcc $ div "dropcap" . acc
   text = fromAcc

@@ -10,6 +10,7 @@ class Doc repr where
   title :: String -> repr
   subtitle :: String -> repr
   heading :: String -> repr
+  subheading :: String -> repr
   paragraph :: repr -> repr
   dropcap :: repr -> repr
   text :: String -> repr
