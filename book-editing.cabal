@@ -71,6 +71,7 @@ executable book-editing
     Journal_2026_01_07
     Run
     Styles
+    Toc
 
   -- LANGUAGE extensions used by modules in this package.
   -- other-extensions:

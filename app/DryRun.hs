@@ -1,6 +1,6 @@
 {-# LANGUAGE LambdaCase #-}
 module DryRun where
-import Base (Base (..))
+import Base 
 import Epub (Epub (..))
 import Doc (Doc (..))
 import Styles (Styles (..), Attributes (..))
@@ -49,14 +49,8 @@ instance Epub DryRun where
   toc = updateAcc (\x -> "  <item id=\"toc\" media-type=\"application/xhtml+xml\"  properties=\"nav\" " ++ "href=\"" ++ acc x ++ "\"/>\n") 
   spine = updateAcc (\x -> "<spine>\n" ++ acc x ++ "</spine>\n")
   idref s = fromAcc $ "  <itemref idref=\"" ++ s ++ "\"/>\n"
-  xhtml n t dr = dr { files=files dr ++ [("OEBPS/" ++ n, "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:epub=\"http://www.idpf.org/2007/ops\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <title>" ++ t ++ "</title>\n  <link rel=\"stylesheet\" type=\"text/css\" href=\"stylesheet.css\" />\n</head>\n<body>\n" ++ acc dr ++ "</body>\n</html>\n")], acc=n } -- pass filename
+  xhtmlf n dr = dr { files=files dr ++ [("OEBPS/" ++ n, "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:epub=\"http://www.idpf.org/2007/ops\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <title>" ++ t ++ "</title>\n  <link rel=\"stylesheet\" type=\"text/css\" href=\"stylesheet.css\" />\n</head>\n<body>\n" ++ acc dr ++ "</body>\n</html>\n")], acc=n } -- pass filename
   stylesheet dr = dr { files=files dr ++ [("OEBPS/stylesheet.css", acc dr)], acc="stylesheet.css" } -- pass filename
-
-tag :: String -> String -> String
-tag t s = "<" ++ t ++ ">" ++ s ++ "</" ++ t ++ ">\n"
-
-div :: String -> String -> String
-div cls s = "<div class=\"" ++ cls ++ "\">" ++ s ++ "</div>\n"
 
 instance Doc DryRun where
   empty = fromAcc ""
@@ -74,9 +68,9 @@ instance Doc DryRun where
   emphasis = updateAcc $ tag "em" . acc
   strong = updateAcc $ tag "strong" . acc
   box = updateAcc $ div "box" . acc
-
-curly :: String -> String -> String
-curly p s = p ++ " {" ++ s ++ "}\n"
+  xhtml = _
+  nav = _
+  nav' = _
 
 instance Styles DryRun where
   bodyStyle = updateAcc $ curly "body" . acc
