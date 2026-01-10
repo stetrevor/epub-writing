@@ -29,7 +29,7 @@ instance Base DryRun where
 instance Epub DryRun where
   epub d dr = dr { acc="", epubF=(d ++ ".epub", d) }
   containerxml = fromFile "META-INF/container.xml" "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<container version=\"1.0\" xmlns=\"urn:oasis:names:tc:opendocument:xmlns:container\">\n  <rootfiles>\n    <rootfile full-path=\"OEBPS/content.opf\" media-type=\"application/oebps-package+xml\"/>\n  </rootfiles>\n</container>"
-  nav = updateAcc (\x -> "<nav epub:type=\"toc\">\n" ++ acc x ++ "</nav>\n")
+  -- nav = updateAcc (\x -> "<nav epub:type=\"toc\">\n" ++ acc x ++ "</nav>\n")
   opf md mf sp = emptyDR { files=files md ++ files mf ++ files sp ++ [("OEBPS/content.opf", c)], acc=c }
     where
       c = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" ++
@@ -46,10 +46,10 @@ instance Epub DryRun where
   creator s = fromAcc $ "  <dc:creator>" ++ s ++ "</dc:creator>\n"
   manifest = updateAcc (\x -> "<manifest>\n" ++ acc x ++ "</manifest>\n")
   mitem i t = updateAcc (\x -> "  <item id=\"" ++ i ++ "\" media-type=\"" ++ t ++ "\" href=\"" ++ acc x ++ "\"/>\n") -- filename is passed in through `acc`
-  toc = updateAcc (\x -> "  <item id=\"toc\" media-type=\"application/xhtml+xml\"  properties=\"nav\" " ++ "href=\"" ++ acc x ++ "\"/>\n") 
+  -- toc = updateAcc (\x -> "  <item id=\"toc\" media-type=\"application/xhtml+xml\"  properties=\"nav\" " ++ "href=\"" ++ acc x ++ "\"/>\n") 
   spine = updateAcc (\x -> "<spine>\n" ++ acc x ++ "</spine>\n")
   idref s = fromAcc $ "  <itemref idref=\"" ++ s ++ "\"/>\n"
-  xhtmlf n dr = dr { files=files dr ++ [("OEBPS/" ++ n, "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:epub=\"http://www.idpf.org/2007/ops\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <title>" ++ t ++ "</title>\n  <link rel=\"stylesheet\" type=\"text/css\" href=\"stylesheet.css\" />\n</head>\n<body>\n" ++ acc dr ++ "</body>\n</html>\n")], acc=n } -- pass filename
+  xhtmlf n dr = dr { files=files dr ++ [("OEBPS/" ++ n, "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:epub=\"http://www.idpf.org/2007/ops\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <title>" ++ n ++ "</title>\n  <link rel=\"stylesheet\" type=\"text/css\" href=\"stylesheet.css\" />\n</head>\n<body>\n" ++ acc dr ++ "</body>\n</html>\n")], acc=n } -- pass filename
   stylesheet dr = dr { files=files dr ++ [("OEBPS/stylesheet.css", acc dr)], acc="stylesheet.css" } -- pass filename
 
 instance Doc DryRun where
@@ -68,9 +68,9 @@ instance Doc DryRun where
   emphasis = updateAcc $ tag "em" . acc
   strong = updateAcc $ tag "strong" . acc
   box = updateAcc $ div "box" . acc
-  xhtml = _
-  nav = _
-  nav' = _
+  xhtml _ = id
+  nav = id
+  nav' = id
 
 instance Styles DryRun where
   bodyStyle = updateAcc $ curly "body" . acc

@@ -1,39 +1,85 @@
 module Toc where
 import Base
-import Epub
 import Doc
-import Data.Bifunctor (first)
+import Epub (Epub (..))
+import Styles (Styles (..), Attributes (..))
 
-data Toc = Toc { fp :: String, cont :: [String], sp :: [String {- idref -}], items :: [(String {- idref -}, String {- rendered html -})] }
+newtype Toc = Toc [(Int {- level -}, String)] deriving Show
 
-instance Semigroup Toc where
-  (Toc a1 a2 a3 a4) <> (Toc b1 b2 b3 b4) = Toc (a1 ++ b1) (a2 ++ b2) (a3 ++ b3) (a4 ++ b4)
+emptyToc :: a -> Toc
+emptyToc = const $ Toc []
 
-emptyToc :: Toc
-emptyToc = Toc "" [] [] []
+mkToc :: Int -> String -> Toc
+mkToc i x = Toc [(i, x)]
 
 instance Base Toc where
-  (#) = (<>)
+  Toc x # Toc y = Toc (x ++ y)
 
 instance Epub Toc where
-  epub d x = x { fp=d ++ "/" ++ fp x, cont=[c] }
-    where
-      t = concatMap snd . filter (\(a, _) -> a `elem` sp x) $ items x
-      c = view $ xhtml "Table of Contents" $ Doc.title "Table of Contents" # (nav $ enumerate $ text t)
-  containerxml = emptyToc
-  opf x y z = x # y' # z
-    where
-      y' = y { items=map (first ("OEBPS/" ++)) $ items y }
-  metadata = id
-  title _ = emptyToc
-  language _ = emptyToc
-  identifier _ = emptyToc
-  modified _ = emptyToc
-  creator _ = emptyToc
+  epub _ = id
+  containerxml = Toc []
+  opf x y z = x # y # z
+  metadata = emptyToc
+  title = emptyToc
+  language = emptyToc
+  identifier = emptyToc
+  modified = emptyToc
+  creator = emptyToc
   manifest = id
-  mitem = _
-  toc = _
-  spine = _
-  idref = _
-  xhtmlf = _
-  stylesheet = id
+  mitem _ _ = id
+  spine = emptyToc
+  idref = emptyToc
+  xhtmlf _ = id
+  stylesheet = emptyToc
+
+instance Doc Toc where 
+  empty = Toc []
+  enumerate = emptyToc
+  item = emptyToc
+  link _ = emptyToc
+  title = mkToc 1
+  subtitle = emptyToc
+  heading = mkToc 2
+  subheading = mkToc 3
+  paragraph = emptyToc
+  dropcap = emptyToc
+  text = emptyToc
+  pre = emptyToc
+  emphasis = emptyToc
+  strong = emptyToc
+  box = emptyToc
+  xhtml _ = id
+  nav = emptyToc
+  nav' = emptyToc
+
+instance Styles Toc where
+  bodyStyle = emptyToc
+  titleStyle = emptyToc
+  subtitleStyle = emptyToc
+  headingStyle = emptyToc
+  paragraphStyle = emptyToc
+  paragraphIndent = emptyToc
+  dropcapStyle = emptyToc
+  preStyle = emptyToc
+  emphasisStyle = emptyToc
+  strongStyle = emptyToc
+  boxStyle = emptyToc
+  itemizeStyle = emptyToc
+  enumerateStyle = emptyToc
+  itemStyle = emptyToc
+
+instance Attributes Toc where
+  fontFamily = emptyToc
+  fontSize = emptyToc
+  fontStyle = emptyToc
+  fontWeight = emptyToc
+  color = emptyToc
+  backgroundColor = emptyToc
+  margin _ _ _ = emptyToc 
+  padding _ _ _ = emptyToc 
+  indent = emptyToc
+  border = emptyToc
+  floatLeft = Toc []
+
+toc :: Toc -> Toc
+toc = id
