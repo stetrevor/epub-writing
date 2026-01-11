@@ -1,9 +1,4 @@
 module Book where
--- import Epub (Epub (..))
--- import Base ( Base(..) )
--- import Styles (Styles(..))
--- import Xhtml
--- import Prelude hiding (div)
 import Xml
 
 -- Those are the visible interfaces
@@ -99,4 +94,31 @@ import Xml
 -- chart = empty
 
 containerXml :: Xml repr => repr Element
-containerXml = doc $ element "container" .@ (attribute "version" .= string "1.0" # attribute "xmlns" .= string "urn:oasis:names:tc:opendocument:xmlns:container") .> element "rootfiles" .> element "rootfile" .@ (attribute "full-path" .= string "OEBPS/content.opf" # attribute "media-type" .= string "application/oebps-package+xml")
+containerXml = doc $ element "container" .@ (attribute "version" .= value "1.0" # attribute "xmlns" .= value "urn:oasis:names:tc:opendocument:xmlns:container") .> element "rootfiles" .> element "rootfile" .@ (attribute "full-path" .= value "OEBPS/content.opf" # attribute "media-type" .= value "application/oebps-package+xml")
+
+opf :: Xml repr => repr Element
+-- opf = (element "package" .@ (attribute "id" .= value "1" # attribute "class" .= value "hello")) # (element "package" .@ (attribute "id" .= value "2")) # (element "package" .@ (attribute "id" .= value "3" # attribute "class" .= value "world")) # (element "package" .@ (attribute "id" .= value "4"))
+opf = doc $ element "package" .@ attrs [("xmlns","http://www.idpf.org/2007/opf"),("unique-identifier", "bookid-3.3.0") ,("version", "3.3") , ("prefix", "rendition: http://www.idpf.org/vocab/rendition/# ibooks: http://vocabulary.itunes.apple.com/rdf/ibooks/vocabulary-extensions-1.0/") , ("xmlns:epub", "http://www.idpf.org/2007/ops") , ("xmlns:ibooks", "http://vocabulary.itunes.apple.com/rdf/ibooks/vocabulary-extensions-1.0/")]
+    .> (md # mf # sp)
+    where
+      md, mf, sp :: Xml repr => repr Element
+      md = element "metadata" .@ attrs [("xmlns:opf", "http://www.idpf.org/2007/opf"), ("xmlns:dc", "http://purl.org/dc/elements/1.1/")]
+        .> (element "dc:title" .> string "Apple Books EPUB Example v3.3"
+          # element "dc:identifier" .@ (attribute "id" .= value "bookid") .> string "012345678"
+          # element "dc:language" .> string "en"
+          # element "meta" .@ (attribute "property" .= value "dcterms:modified") .> string "2024-05-01T01:00:00Z"
+          # element "dc:rights" .> string "This book is copyrighted by Apple Inc and must not be shared."
+          # element "dc:creator" .> string "Apple Inc."
+          # element "meta" .@ (attribute "property" .= value "ibooks:version") .> string "3.3"
+          # element "meta" .@ (attribute "property" .= value "ibooks:specified-fonts") .> string "true"
+          # element "meta" .@ (attribute "cover" .= value "cover-image")
+        )
+      mf = element "manifest" .> (
+        css "css-flo" "css/flowing.css"
+        # css "css-cht" "css/balloon_data.css"
+        # xhtml "toc" "toc.xhtml" (attribute "properties" .= value "nav")
+        # xhtml "cover" "cover.xhtml" empty
+        )
+      sp = element "spine"
+      css i h = element "item" .@ (attribute "id" .= value i # attribute "href" .= value h # attribute "media-type" .= value "text/css")
+      xhtml i h nvs = element "item" .@ (attribute "id" .= value i # attribute "href" .= value h # attribute "media-type" .= value "xhtml+xml" # nvs)
