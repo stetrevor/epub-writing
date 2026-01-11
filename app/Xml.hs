@@ -6,6 +6,7 @@
 module Xml where
 
 class Xml repr where
+  doc :: repr Element -> repr Element
   (#) :: repr a -> repr a -> repr a
   (.>) :: repr Element {- parent -} -> repr Element {- child -} -> repr Element
   (.@) :: repr Element -> repr Attribution -> repr Element
@@ -35,6 +36,7 @@ view (S (n, nvs, c))
     nvs' = if null nvs then "" else " " ++ nvs
 
 instance Xml S where
+  doc a = S ("", "", "<?xml version=\"1.0\"?>" ++ view a)
   a@(S (a1, a2, _)) # b@(S (b1, b2, _)) | null a1 || null b1 = S ("", a2 ++ " " ++ b2, "")
     | otherwise = S ("", "", view a ++ view b)
   S (a1, a2, _) .> b = S (a1, a2, view b)
