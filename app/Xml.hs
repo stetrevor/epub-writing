@@ -22,8 +22,6 @@ data Element
 data Attribution
 data Attribute
 data Value
-data EA = EAE Element | EAA Attribution
-data EV = EVE Element | EVV Value
 
 infixr 5 #
 infixr 6 .>
@@ -56,6 +54,3 @@ instance Xml S where
   value = S . ("", "", )
   string = S . ("", "", )
   empty = S ("", "", "")
-
-attrs :: Xml repr => [(String {- attribute -}, String {- value -})] -> repr Attribution
-attrs = foldr1 (#) . map (\(a, v) -> attribute a .= value v)

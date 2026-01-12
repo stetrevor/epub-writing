@@ -1,103 +1,10 @@
 module Book where
 import Xml
 
--- Those are the visible interfaces
--- book :: (Epub repr, Styles repr, Xhtml repr, Base repr) => repr
--- book = epub "assets" $ (opf md mf sp) # containerXml
---   where
---     md :: (Epub repr, Base repr) => repr
---     md = metadata .foldr1 (#) $ [
---         Epub.title "Apple Books EPUB Example v3.3"
---       , language "en" , identifier "012345678" 
---       , modified "2024-05-01T01:00:00Z"
---       , creator "Apple Inc."
---       , rights "This book is copyrighted by Apple Inc and must not be shared."]
---     mf :: (Epub repr, Styles repr, Xhtml repr, Base repr) => repr
---     mf = manifest . foldr1 (#) $ [
---         mitem "text/css" "css-flo" "css/flowing.css" flowing
---       , mitem "text/css" "css-cht" "css/balloon_data.css" $ bd
---       , mitemp "nav" "application/xhtml+xml" "toc" "toc.xhtml" $ tocf
---       , mitem "application/x-font-ttf" "font-DrukWide" "fonts/DrukWide-Medium.ttf" empty
---       , mitem "application/xhtml+xml" "cover" "cover.xhtml" coverf
---       , mitemp "svg" "application/xhtml+xml" "chapter1" "chapter1.xhtml" chapter1
---       , mitem "application/xhtml+xml" "chapter2" "chapter2.xhtml" chapter2
---       , mitem "application/xhtml+xml" "bib" "bibliography.xhtml" endnotes
---       , mitem "application/xhtml+xml" "chart" "balloon_data.xhtml" chart
---       , mitem "aud1" "audio/mp4" "audio/Hot_Air_Audio.m4a" empty
---       , mitem "vid1" "video/mp4" "video/inflating-balloon.mp4" empty
---       , mitem "pdf" "application/pdf" "pdf/luftschiffahrt.pdf" empty
---       , mitemp "cover-image" "img1" "images/jpeg" "images/cover.jpg" empty
---       , mitem "img2" "images/jpeg" "images/hot_air_balloon.jpg" empty
---       , mitem "img3" "images/png" "images/balloon_data.png" empty
---       , mitem "img4" "images/jpeg" "images/inflating-poster-image.jpg" empty
---       , mitem "img5" "images/jpeg" "images/luftschiffahrt-poster.jpg" empty
---       , mitem "cover-image" "images/png" "images/cover-image.png" empty
---       ]
---     sp :: (Epub repr, Base repr) => repr
---     sp = spine $ foldr1 (#) [itemref "cover" True
---       , itemref "chapter1" True
---       , itemref "chapter2" True
---       , itemref "end" False
---       , itemref "bib" True
---       , itemref "chart" False]
-
--- flowing, bd :: (Styles repr, Base repr) => repr
--- flowing = foldr1 (#) [
---     style "@font-face" [attr "font-family" "DrukWide"
---       , attr "font-style" "normal"
---       , attr "font-weight" "normal"
---       , attr "src" "url(../fonts/DrukWide-Medium.ttf)"
---       ]
---     , style "body" [attr "font-family" "ui-serif, serif"]
---     , style "h1, h2, h3" [attr "font-weight" "normal"]
---     , style "h1" [
---         attr "color" "#000000"
---       , attr "text-align" "left"
---       , attr "font-size" "300.0%"
---       , attr "font-weight" "600"
---       , attr "margin-top" "8.0%"
---       , attr "margin-bottom" "8.0%"
---       , attr "hyphens" "none"
---       ]
---     , style "p" [
---       attr "text-align" "left"
---       , attr "font-size" "1em"
---       , attr "line-height" "1.3em"
---       ]
---     , style ".heading-with-text" [attr "break-inside" "avoid"]
---     , style "a" [
---       attr "color" "#154DF9"
---       , attr "text-decoration" "none"
---       ]
---   ]
--- bd = flowing
-
--- tocf, coverf, chapter1, chapter2, endnotes, chart :: (Xhtml repr, Base repr) => repr
--- tocf = empty
--- coverf = xml # (html [
---   tag "head" [tag "title" [s "Flowing Example"]
---     , tag' "meta" [("charset", "utf-8")], tag' "link" [("rel", "stylesheet"), ("type", "text/css"), ("href", "css/flowing.css")]]
---   , tagci "coverpage" "coverpage" "body" [div "titleContainer" [tagi "title1a" "h1" [s "In the"], tagi "title1b" "h1" [s "Flow"], tagi "title2" "h2" [s "A design guide to flowing style EPUBs"], tagi "title3" "h2" [s "Version 3.3"]]] 
---   ])
--- chapter1 = xml # (html [
---   tag "head" [tag "title" [s "A Guide to the EPUB Flowing Text Format"]
---     , tag' "meta" [("charset", "utf-8")], tag' "link" [("rel", "stylesheet"), ("type", "text/css"), ("href", "css/flowing.css")]]
---   , tag "body" [div "chapter" [
---     tag "h1" [element "span" [("id", "p01"), ("epub:type", "pagebreak")] [], s "A Guide to the EPUB Flowing Text Format"]
---     , p "This short guide was designed to serve as an example of a “flowing” style of book. It is, in essence, a book about how to make a book. A “flowing” book employs text that flows from page to page. This approach allows readers to change the text size to suit their needs. This manual contains examples of content and formatting supported by the flowing book format and guidance on how to implement these features. By unzipping this EPUB, you can look at the files that were used to build this book, and get an understanding of how it was created."
---     , pci "quote" "font-color" "Your book can become more visually interesting simply by defining the style, color, size, and font of a single line of text."
---     , tagi' "font-style" "h3" "Font Styles"
---     , tag "ul" [li "Normal", lic "italic" "Italic"]
---   ]]])
--- chapter2 = empty
--- endnotes = empty
--- chart = empty
-
 containerXml :: Xml repr => repr Element
 containerXml = doc $ element "container" .@ (attribute "version" .= value "1.0" # attribute "xmlns" .= value "urn:oasis:names:tc:opendocument:xmlns:container") .> element "rootfiles" .> element "rootfile" .@ (attribute "full-path" .= value "OEBPS/content.opf" # attribute "media-type" .= value "application/oebps-package+xml")
 
 opf :: Xml repr => repr Element
--- opf = (element "package" .@ (attribute "id" .= value "1" # attribute "class" .= value "hello")) # (element "package" .@ (attribute "id" .= value "2")) # (element "package" .@ (attribute "id" .= value "3" # attribute "class" .= value "world")) # (element "package" .@ (attribute "id" .= value "4"))
 opf = doc $ element "package" .@ attrs [("xmlns","http://www.idpf.org/2007/opf"),("unique-identifier", "bookid-3.3.0") ,("version", "3.3") , ("prefix", "rendition: http://www.idpf.org/vocab/rendition/# ibooks: http://vocabulary.itunes.apple.com/rdf/ibooks/vocabulary-extensions-1.0/") , ("xmlns:epub", "http://www.idpf.org/2007/ops") , ("xmlns:ibooks", "http://vocabulary.itunes.apple.com/rdf/ibooks/vocabulary-extensions-1.0/")]
     .> (md # mf # sp)
     where
@@ -116,9 +23,126 @@ opf = doc $ element "package" .@ attrs [("xmlns","http://www.idpf.org/2007/opf")
       mf = element "manifest" .> (
         css "css-flo" "css/flowing.css"
         # css "css-cht" "css/balloon_data.css"
-        # xhtml "toc" "toc.xhtml" (attribute "properties" .= value "nav")
-        # xhtml "cover" "cover.xhtml" empty
+        # font "font-DrukWide" "fonts/DrukWide-Medium.ttf"
+        # xhtml' "toc" "toc.xhtml" (attribute "properties" .= value "nav")
+        # xhtml "cover" "cover.xhtml"
+        # xhtml' "chapter1" "chapter1.xhtml" (attribute "properties" .= value "svg")
+        # xhtml "chapter2" "chapter2.xhtml"
+        # xhtml "end" "endnotes.xhtml"
+        # xhtml "bib" "bibliography.xhtml"
+        # xhtml "chart" "balloon_data.xhtml"
+        # audio "aud1" "audio/Hot_Air_Audio.m4a"
+        # video "vid1" "video/inflating-balloon.mp4"
+        # pdf "pdf" "pdf/luftschiffahrt.pdf"
+        # jpeg' "img1" "images/cover.jpg" (attribute "properties" .= value "cover-image")
+        # jpeg "img2" "images/hot_air_balloon.jpg"
+        # png "img3" "images/balloon_data.png"
+        # png "img4" "images/inflating-poster-image.png"
+        # png "img5" "images/luftschiffahrt-poster.png"
+        # png "cover-image" "images/cover-image.png"
         )
-      sp = element "spine"
+      sp = element "spine" .> (
+        itemref "cover"
+        # itemref "chapter1"
+        # itemref "chapter2"
+        # itemref' "end" (attribute "linear" .= value "no")
+        # itemref "bib"
+        # itemref' "chart" (attribute "linear" .= value "no")
+        )
       css i h = element "item" .@ (attribute "id" .= value i # attribute "href" .= value h # attribute "media-type" .= value "text/css")
-      xhtml i h nvs = element "item" .@ (attribute "id" .= value i # attribute "href" .= value h # attribute "media-type" .= value "xhtml+xml" # nvs)
+      font i h = element "item" .@ (attribute "id" .= value i # attribute "href" .= value h # attribute "media-type" .= value "application/x-font-ttf")
+      xhtml i h = element "item" .@ (attribute "id" .= value i # attribute "href" .= value h # attribute "media-type" .= value "xhtml+xml")
+      xhtml' i h nvs = element "item" .@ (attribute "id" .= value i # attribute "href" .= value h # attribute "media-type" .= value "xhtml+xml" # nvs)
+      audio i h = element "item" .@ (attribute "id" .= value i # attribute "href" .= value h # attribute "media-type" .= value "audio/mp4")
+      video i h = element "item" .@ (attribute "id" .= value i # attribute "href" .= value h # attribute "media-type" .= value "video/mp4")
+      pdf i h = element "item" .@ (attribute "id" .= value i # attribute "href" .= value h # attribute "media-type" .= value "application/pdf")
+      jpeg i h = element "item" .@ (attribute "id" .= value i # attribute "href" .= value h # attribute "media-type" .= value "image/jpeg")
+      jpeg' i h nvs = element "item" .@ (attribute "id" .= value i # attribute "href" .= value h # attribute "media-type" .= value "image/jpeg" # nvs)
+      png i h = element "item" .@ (attribute "id" .= value i # attribute "href" .= value h # attribute "media-type" .= value "image/png")
+      itemref i = element "itemref" .@ (attribute "idref" .= value i)
+      itemref' i nvs = element "itemref" .@ (attribute "idref" .= value i # nvs)
+
+tocXhtml :: Xml repr => repr Element
+tocXhtml = doc $ html .> (h # b)
+  where
+    html = element "html" .@ (
+      attribute "xmlns" .= value "http://www.w3.org/1999/xhtml"
+      # attribute "xmlns:epub" .= value "http://www.idpf.org/2007/ops"
+      # attribute "xmlns:ibooks" .= value "http://vocabulary.itunes.apple.com/rdf/ibooks/vocabulary-extensions-1.0"
+      # attribute "epub:prefix" .= value "ibooks: http://vocabulary.itunes.apple.com/rdf/ibooks/vocabulary-extensions-1.0"
+      )
+    h = element "head" .> (
+      element "title" .> string "Flowing Example"
+      # link
+      )
+    link = element "link" .@ (
+      attribute "rel" .= value "stylesheet"
+      # attribute "href" .= value "css/flowing.css"
+      # attribute "type" .= value "text/css"
+      )
+    b = element "body" .> element "section" .> (
+      element "header" .> element "h1" .> string "Table of Contents"
+      # nav1
+      # nav2
+      # nav3
+      )
+    nav1 = nav "toc" .> element "ol" .> (
+        lia "cover.xhtml" "Cover"
+        # lia' "chapter1.xhtml" "A Guide to the EPUB Flowing Text Format" (element "ol" .> (
+          liach1 "font-color" "Font Color"
+          # liach1 "font-style" "Font Style"
+          # liach1 "embedded-font" "Embedded"
+          # liach1 "soft-hyphen" "Soft-hyphen"
+          # liach1 "list" "Lists"
+          # liach1 "pagebreak" "Page Break"
+          # liach1 "styling" "Styling"
+          # liach1 "links" "Links"
+          # liach1 "side-bar" "Side-Bar"
+          # liach1 "popup" "Popup Footnotes"
+          # liach1 "svg" "SVG"
+        ))
+        # lia' "chapter2.xhtml" "Meida" (element "ol" .> (
+          liach2 "image" "Large Image"
+          # liach2 "audio" "Audio"
+          # liach2 "video" "Video"
+          # liach2 "pdf" "Embedded PDF"
+          # liach2 "non-linear" "Non-linear Document"
+          # liach2 "table" "Table"
+        ))
+        # lia "bibliography.xhtml" "Bibliography"
+      )
+    nav2 = nav "landmarks" .> (
+      element "h1" .> string "Guide"
+      # element "ol" .> (
+        liat "ibooks:reader-start-page" "chapter1.xhtml" "Start Reading"
+        # liat "cover" "cover.xhtml" "Cover"
+        # liat "bodymatter" "chapter1.xhtml" "Chapter1"
+        # liat "bibliography" "bibliography.xhtml" "Bibliography"
+      ))
+    nav3 = nav "page-list" .> (
+        element "h1" .> string "Pages"
+      # element "ol" .> (
+        lia "cover.xhtml#coverpage" "cover"
+        # liach1 "p01" "i"
+        # liach1 "p02" "ii"
+        # liach1 "p03" "iii"
+        # liach1 "p04" "iv"
+        # liach2 "p05" "5"
+        # liach2 "p06" "6"
+        # liach2 "p07" "7"
+        # liach2 "p08" "8"
+        # lia "endnotes.xhtml#p09" "notes"
+        # lia "bibliography.xhtml#p10" "10"
+      ))
+    nav t = element "nav" .@ (attribute "epub:type" .= value t)
+    lia hr s = element "li" .> element "a" .@ (attribute "href" .= value hr) .> string s
+    liat t hr s = element "li" .> element "a" .@ (attribute "href" .= value hr # attribute "epub:type" .= value t) .> string s
+    lia' hr s es = element "li" .> (
+      element "a" .@ (attribute "href" .= value hr) .> string s
+      # es
+      )
+    liach1 hr s = element "li" .> element "a" .@ (attribute "href" .= value ("chapter1.xhtml#" ++ hr)) .> string s
+    liach2 hr s = element "li" .> element "a" .@ (attribute "href" .= value ("chapter2.xhtml#" ++ hr)) .> string s
+
+attrs :: Xml repr => [(String {- attribute -}, String {- value -})] -> repr Attribution
+attrs = foldr1 (#) . map (\(a, v) -> attribute a .= value v)
