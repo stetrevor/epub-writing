@@ -372,6 +372,16 @@ endnotesXhtml = tpl "Flowing Example" (
   )
   )
 
+bibliographyXhtml :: Xml repr => repr Element
+bibliographyXhtml = tpl "Flowing Example" (
+  element "body" .> tc "div" "bibliography" .> (
+    ti "a" "p10"
+    # ts "h1" "Bibliography"
+    # p' (element "span" .> (string "Phasellus, Rutrum. " # tc "span" "italic" .> ts "span" "Convallis Laoreet., 1962–1972." # string " New York: Publisher, 1989."))
+    # p' (element "span" .> (string "Pellentesque, Habitant. “Vestibulum Ornare Lectus ac Tortor.” " # tc "span" "italic" .> ts "span" "Mauris Tortor Metus" # string " 20 (June 1967)."))
+  )
+  )
+
 aside :: Xml repr => String -> String -> repr Element
 aside i s = element "aside" .@ attrs [("id", i), ("epub:type", "footnote")] .> string s
 
