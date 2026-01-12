@@ -1,6 +1,6 @@
 module Book where
 import Xml
-import Prelude hiding (head)
+import Prelude hiding (pi, head)
 
 containerXml :: Xml repr => repr Element
 containerXml = doc $ element "container" .@ (attribute "version" .= value "1.0" # attribute "xmlns" .= value "urn:oasis:names:tc:opendocument:xmlns:container") .> element "rootfiles" .> element "rootfile" .@ (attribute "full-path" .= value "OEBPS/content.opf" # attribute "media-type" .= value "application/oebps-package+xml")
@@ -26,12 +26,12 @@ opf = doc $ element "package" .@ attrs [("xmlns","http://www.idpf.org/2007/opf")
         # css "css-cht" "css/balloon_data.css"
         # font "font-DrukWide" "fonts/DrukWide-Medium.ttf"
         # xhtml' "toc" "toc.xhtml" (attribute "properties" .= value "nav")
-        # xhtml "cover" "cover.xhtml"
+        # xhtmlih "cover" "cover.xhtml"
         # xhtml' "chapter1" "chapter1.xhtml" (attribute "properties" .= value "svg")
-        # xhtml "chapter2" "chapter2.xhtml"
-        # xhtml "end" "endnotes.xhtml"
-        # xhtml "bib" "bibliography.xhtml"
-        # xhtml "chart" "balloon_data.xhtml"
+        # xhtmlih "chapter2" "chapter2.xhtml"
+        # xhtmlih "end" "endnotes.xhtml"
+        # xhtmlih "bib" "bibliography.xhtml"
+        # xhtmlih "chart" "balloon_data.xhtml"
         # audio "aud1" "audio/Hot_Air_Audio.m4a"
         # video "vid1" "video/inflating-balloon.mp4"
         # pdf "pdf" "pdf/luftschiffahrt.pdf"
@@ -52,7 +52,7 @@ opf = doc $ element "package" .@ attrs [("xmlns","http://www.idpf.org/2007/opf")
         )
       css i h = element "item" .@ (attribute "id" .= value i # attribute "href" .= value h # attribute "media-type" .= value "text/css")
       font i h = element "item" .@ (attribute "id" .= value i # attribute "href" .= value h # attribute "media-type" .= value "application/x-font-ttf")
-      xhtml i h = element "item" .@ (attribute "id" .= value i # attribute "href" .= value h # attribute "media-type" .= value "xhtml+xml")
+      xhtmlih i h = element "item" .@ (attribute "id" .= value i # attribute "href" .= value h # attribute "media-type" .= value "xhtml+xml")
       xhtml' i h nvs = element "item" .@ (attribute "id" .= value i # attribute "href" .= value h # attribute "media-type" .= value "xhtml+xml" # nvs)
       audio i h = element "item" .@ (attribute "id" .= value i # attribute "href" .= value h # attribute "media-type" .= value "audio/mp4")
       video i h = element "item" .@ (attribute "id" .= value i # attribute "href" .= value h # attribute "media-type" .= value "video/mp4")
@@ -141,15 +141,127 @@ coverXhtml = doc $ xhtml .> (head "Flowing example" # b)
   where
     b = tci "body" "coverpage" "coverpage"
       .> tc "div" "titleContainer"
-      .> (h "h1" "title1a" "In the"
-        # h "h1" "title1b" "Flow"
-        # h "h2" "title2" "A design guide to flowing style EPUBs"
-        # h "h2" "title3" "Version 3.3"
+      .> (tis "h1" "title1a" "In the"
+        # tis "h1" "title1b" "Flow"
+        # tis "h2" "title2" "A design guide to flowing style EPUBs"
+        # tis "h2" "title3" "Version 3.3"
         )
-    h n i s = ti n i .> string s
-    ti n i = element n .@ attrs [("id", i)]
-    tc n c = element n .@ attrs [("class", c)]
-    tci n c i = element n .@ attrs [("class", c), ("id", i)]
+
+chapter1Xhtml :: Xml repr => repr Element
+chapter1Xhtml = doc $ xhtml .> (head "A Guide to the EPUB Flowing Text Format" # b)
+  where
+    b = element "body" .> tc "div" "chapter" .> (
+      element "h1" .> ti' "span" "p01" .> string "A Guide to the EPUB Flowing Text Format"
+      # p "This short guide was designed to serve as an example of a “flowing” style of book. It is, in essence, a book about how to make a book. A “flowing” book employs text that flows from page to page. This approach allows readers to change the text size to suit their needs. This manual contains examples of content and formatting supported by the flowing book format and guidance on how to implement these features. By unzipping this EPUB, you can look at the files that were used to build this book, and get an understanding of how it was created."
+      # pci "quote" "font-color" "Your book can become more visually interesting simply by defining the style, color, size, and font of a single line of text."
+      # tis "h3" "font-style" "Font Styles"
+      # element "ul" .> (
+        element "li" .> string "Normal"
+        # tc "li" "italic" .> string "Italic"
+        )
+      # ts "h3" "Font Weights"
+      # element "ul" .> (
+        element "li" .> string "Normal"
+        # tc "li" "bold" .> string "Bold"
+        )
+      # tc "section" "heading-with-text" .> (
+        ts "h3" "System Fonts"
+        # p "There are more than 60 font families in iOS that are available for your book to reference in the Apple Books app. These fonts are called system fonts. Here is an example of the system font “Courier New”:"
+        # pc "system-font example ibooks-use-specified-font" "The quick brown fox jumps over the lazy dog."
+      )
+      # tc "section" "heading-with-text" .> (
+        ti "h3" "embedded-font" .> (
+          ti' "span" "p02"
+          # string "Embedded Fonts"
+          )
+        # p "If you have your own font that you want to use and you have the appropriate license for it, then you can embed that font in your book. Here is an example of an embedded font:"
+        # pc "embedded-font example" "The quick brown fox jumps over the lazy dog."
+      )
+      # tc "section" "heading-with-text" .> (
+        tis "h3" "soft-hyphen" "Soft Hyphens"
+        # p "Soft hyphens define the logical breaking point in a long word. They are especially useful in long headings and in hyperlinks. For example:"
+        # pc "indent-block" "How can you expect to use a long word such as “super&#173;cali&#173;fragi&#173;listic&#173;expi&#173;ali&#173;docious” in a sentence without it breaking a line or leaving an unacceptable amount of space after a premature line break?"
+      )
+      # tc "section" "heading-with-text" .> (
+        tis "h3" "list" "Lists"
+        # p "Lists are best created using the HTML list element. Both numbered and bulleted lists are supported."
+      )
+      # ts "h4" "Numbered List: Types of Balloons"
+      # element "ol" .> (
+        li "Hot Air"
+        # li "Gas"
+        # li "Helium"
+        # li "Solar"
+        # li "Hydrogen"
+      )
+      # ts "h4" "Bulleted List: Directors of Verne Adaptations"
+      # element "ul" .> (
+        li "Richard Oswald (1919)"
+        # li "Michael Anderson (1956)"
+        # li "Buzz Kulik (1989)"
+        # li "Frank Coraci (2004)"
+        # li "Samuel Tourneux (2021)"
+        )
+      # ti' "span" "p03"
+      # tc "section" "heading-with-text" .> (
+        tis "h3" "pagebreak" "Page Breakes"
+        # p "Apple Books will always create a page break at the end of an XHTML document. If a page break is needed within a document, use the CSS page break property. Apple Books supports “page-break-before” and “page-break-after”."
+        # pc "pagebreak" "A page break will occur after this sentence."
+      )
+      # tc "section" "heading-with-text styled" .> (
+        tis "h3" "styling" "Styling"
+        # p "Add styling to your book content by adding CSS in your document.  There are many types of styling that can be applied to the content in a book utilizing CSS styling rules.  For example, the first line of this paragraph is styled to be bold without calling out the line separately in the content."
+        # pi' "indented" (string "It is possible to have a section of text indented when you want to call out something unique in the content.  This particular paragraph has an " # tcs "span" "italic" "‘indented’" # string " class defined, and within the flowing.css additional margins are specified in the " # tcs "span" "italic" "‘.chapter p.indented’" # string " selector." )
+        )
+      # ti' "span" "p04"
+      # tc "section" "heading-with-text" .> (
+        tis "h3" "links" "Links"
+        # p "Links can take the reader to locations within the book or outside of the book.  You can:"
+        )
+      # element "ul" .> (
+        li' (
+          string "Link to a website like "
+          # a "https://apple.com" "Apple"
+          # string ", or "
+          # a "https://authors.apple.com" "Apple Books for Authors")
+        # li' (
+          string "Add an email link, such as one that will open an email to "
+          # a "mailto:ebookquery@apple.com?subject=Testing the mailto link" "Apple Books")
+        # li' (
+          string "Include a telephone number: "
+          # a"tel:+1-888-555-5555" "1-888-555-5555")
+        # li' (
+          string "Jump to a book in Apple Books, such as "
+          # a "https://books.apple.com/us/book/the-land-that-time-forgot/id499194834" "The Land That Time Forgot"
+          )
+        )
+        # tc "section" "heading-with-text" .> (
+          tis "h3" "side-bar" "Sidebars"
+          # p "Sidebars are easily created using the CSS float property. The width of sidebars should be defined in % so that they can adjust to different screen sizes."
+        )
+        # tc "section" "heading-with-text" .> (
+          tis "h3" "poup-up" "Pop-up Notes"
+          # p' (string "This paragraph includes superscripts"
+            # supihs "one" "endnotes.xhtml#one" "1"
+            # string "associated with footnotes. When the reader selects the superscript, the corresponding note"
+            # supihs "two" "endnotes.xhtml#two" "2"
+            # string " will appear in a pop-up.")
+        )
+        # tc "section" "heading-with-text" .> (
+          ts "h3" "Custom Text Paths"
+          # p "An SVG path can be used to create custom text paths similar to the example below."
+          # svgiwh "svg" "500px" "500px" (
+            element "defs" .> element "path" .@ attrs [("id", "TextPath1"), ("d", "M 10 100 Q 100 10 200 100 T 450 100")]
+            # element "text" .@ (attribute "font-size" .= value "14") .> element "textPath" .@ (attribute "xlink:href" .= value "#TextPath1") .> string "We'll search the clouds for a star to guide us as we float through the sky..."
+          )
+        )
+      )
+
+svgiwh :: Xml repr => String -> String -> String -> repr Element -> repr Element
+svgiwh i w h e = element "svg" .@ attrs [("id", i), ("width", w), ("height", h), ("xmlns", "http://www.w3.org/2000/svg"), ("xmlns:xlink", "http://www.w3.org/1999/xlink")] .> e
+
+supihs :: Xml repr => String -> String -> String -> repr Element
+supihs i h s = element "sup" .> element "a" .@ attrs [("epub:type", "noteref"), ("href", h), ("id", i)] .> string s
 
 xhtml :: Xml repr => repr Element
 xhtml = element "html" .@ attrs [("xmlns", "http://www.w3.org/1999/xhtml"), ("xmlns:epub", "http://www.idpf.org/2007/ops")]
@@ -164,5 +276,50 @@ link = element "link" .@ (
   # attribute "type" .= value "text/css"
   )
 
+ti :: Xml repr => String -> String -> repr Element
+ti n i = element n .@ attrs [("id", i)]
+ti' :: Xml repr => String -> String -> repr Element
+ti' n i = element n .@ attrs [("id", i), ("epub:type", "pagebreak")]
+tc :: Xml repr => String -> String -> repr Element
+tc n c = element n .@ attrs [("class", c)]
+tci :: Xml repr => String -> String -> String -> repr Element
+tci n c i = element n .@ attrs [("class", c), ("id", i)]
+
 attrs :: Xml repr => [(String {- attribute -}, String {- value -})] -> repr Attribution
-attrs = foldr1 (#) . map (\(a, v) -> attribute a .= value v)
+attrs = foldr (#) empty . map (\(a, v) -> attribute a .= value v)
+
+p :: Xml repr => String -> repr Element
+p s = element "p" .> string s
+
+p' :: Xml repr => repr Element -> repr Element
+p' e = element "p" .> e
+
+pc :: Xml repr => String -> String -> repr Element
+pc c s = tc "p" c .> string s
+
+pi :: Xml repr => String -> String -> repr Element
+pi i s = ti "p" i .> string s
+
+pi' :: Xml repr => String -> repr Element -> repr Element
+pi' i e = ti "p" i .> e
+
+pci :: Xml repr => String -> String -> String -> repr Element
+pci c i s = tci "p" c i .> string s
+
+tis :: Xml repr => String -> String -> String -> repr Element
+tis n i s = ti n i .> string s
+
+tcs :: Xml repr => String -> String -> String -> repr Element
+tcs n c s = tc n c .> string s
+
+ts :: Xml repr => String -> String -> repr Element
+ts n s = element n .> string s
+
+li :: Xml repr => String -> repr Element
+li = ts "li"
+
+li' :: Xml repr => repr Element -> repr Element
+li' e = element "li" .> e
+
+a :: Xml repr => String -> String -> repr Element
+a h s = element "a" .@ (attribute "href" .= value h) .> string s
