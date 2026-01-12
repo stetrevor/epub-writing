@@ -137,20 +137,19 @@ tocXhtml = doc $ html .> (head "Flowing Example" # b)
     liach2 hr s = element "li" .> element "a" .@ (attribute "href" .= value ("chapter2.xhtml#" ++ hr)) .> string s
 
 coverXhtml :: Xml repr => repr Element
-coverXhtml = doc $ xhtml .> (head "Flowing example" # b)
-  where
-    b = tci "body" "coverpage" "coverpage"
+coverXhtml = tpl "Flowing example" (
+  tci "body" "coverpage" "coverpage"
       .> tc "div" "titleContainer"
       .> (tis "h1" "title1a" "In the"
         # tis "h1" "title1b" "Flow"
         # tis "h2" "title2" "A design guide to flowing style EPUBs"
         # tis "h2" "title3" "Version 3.3"
         )
+  )
 
 chapter1Xhtml :: Xml repr => repr Element
-chapter1Xhtml = doc $ xhtml .> (head "A Guide to the EPUB Flowing Text Format" # b)
-  where
-    b = element "body" .> tc "div" "chapter" .> (
+chapter1Xhtml = tpl "A Guide to the EPUB Flowing Text Format" (
+    element "body" .> tc "div" "chapter" .> (
       element "h1" .> pb "p01" .> string "A Guide to the EPUB Flowing Text Format"
       # p "This short guide was designed to serve as an example of a “flowing” style of book. It is, in essence, a book about how to make a book. A “flowing” book employs text that flows from page to page. This approach allows readers to change the text size to suit their needs. This manual contains examples of content and formatting supported by the flowing book format and guidance on how to implement these features. By unzipping this EPUB, you can look at the files that were used to build this book, and get an understanding of how it was created."
       # pci "quote" "font-color" "Your book can become more visually interesting simply by defining the style, color, size, and font of a single line of text."
@@ -255,12 +254,10 @@ chapter1Xhtml = doc $ xhtml .> (head "A Guide to the EPUB Flowing Text Format" #
             # element "text" .@ (attribute "font-size" .= value "14") .> element "textPath" .@ (attribute "xlink:href" .= value "#TextPath1") .> string "We'll search the clouds for a star to guide us as we float through the sky..."
           )
         )
-      )
+      ))
 
 chapter2Xhtml :: Xml repr => repr Element
-chapter2Xhtml = doc $ xhtml .> (
-  head "Flowing Example"
-  # element "body" .> tc "div" "chapter" .> (
+chapter2Xhtml = tpl "Flowing Example" (element "body" .> tc "div" "chapter" .> (
     element "h1" .> (pb "p05" # string "Media")
     # p' (string "It is easy to enhance a book with images, audio, video, and PDFs. This chapter includes the supported media formats and demonstrates how to include them in a book. For full details on encoding media, please refer to the "
       # ahs "https://help.apple.com/itc/booksassetguide" "Apple Books Asset Guide.")
@@ -363,6 +360,25 @@ chapter2Xhtml = doc $ xhtml .> (
       )
   )
   )
+
+endnotesXhtml :: Xml repr => repr Element
+endnotesXhtml = tpl "Flowing Example" (
+  element "body" .> tc "div" "endnotes" .> (
+    element "h1" .> (pb "p09" # string "Endnotes")
+    # element "ol" .> (
+      li' (aside "one" "Nulla elit est, scelerisque id accumsan ut, iaculis et neque.")
+      # li' (aside "two" "Fusce tellus lacus, vestibulum a imperdiet non, aliquet eget purus.")
+    )
+  )
+  )
+
+aside :: Xml repr => String -> String -> repr Element
+aside i s = element "aside" .@ attrs [("id", i), ("epub:type", "footnote")] .> string s
+
+tpl :: Xml repr => String -> repr Element -> repr Element
+tpl t e = doc $ xhtml .> (
+  head t
+  # e)
 
 tr :: Xml repr => repr Element -> repr Element
 tr e = element "tr" .> e
