@@ -1,5 +1,6 @@
 module Book where
 import Xml
+import Prelude hiding (head)
 
 containerXml :: Xml repr => repr Element
 containerXml = doc $ element "container" .@ (attribute "version" .= value "1.0" # attribute "xmlns" .= value "urn:oasis:names:tc:opendocument:xmlns:container") .> element "rootfiles" .> element "rootfile" .@ (attribute "full-path" .= value "OEBPS/content.opf" # attribute "media-type" .= value "application/oebps-package+xml")
@@ -63,22 +64,13 @@ opf = doc $ element "package" .@ attrs [("xmlns","http://www.idpf.org/2007/opf")
       itemref' i nvs = element "itemref" .@ (attribute "idref" .= value i # nvs)
 
 tocXhtml :: Xml repr => repr Element
-tocXhtml = doc $ html .> (h # b)
+tocXhtml = doc $ html .> (head "Flowing Example" # b)
   where
     html = element "html" .@ (
       attribute "xmlns" .= value "http://www.w3.org/1999/xhtml"
       # attribute "xmlns:epub" .= value "http://www.idpf.org/2007/ops"
       # attribute "xmlns:ibooks" .= value "http://vocabulary.itunes.apple.com/rdf/ibooks/vocabulary-extensions-1.0"
       # attribute "epub:prefix" .= value "ibooks: http://vocabulary.itunes.apple.com/rdf/ibooks/vocabulary-extensions-1.0"
-      )
-    h = element "head" .> (
-      element "title" .> string "Flowing Example"
-      # link
-      )
-    link = element "link" .@ (
-      attribute "rel" .= value "stylesheet"
-      # attribute "href" .= value "css/flowing.css"
-      # attribute "type" .= value "text/css"
       )
     b = element "body" .> element "section" .> (
       element "header" .> element "h1" .> string "Table of Contents"
@@ -143,6 +135,34 @@ tocXhtml = doc $ html .> (h # b)
       )
     liach1 hr s = element "li" .> element "a" .@ (attribute "href" .= value ("chapter1.xhtml#" ++ hr)) .> string s
     liach2 hr s = element "li" .> element "a" .@ (attribute "href" .= value ("chapter2.xhtml#" ++ hr)) .> string s
+
+coverXhtml :: Xml repr => repr Element
+coverXhtml = doc $ xhtml .> (head "Flowing example" # b)
+  where
+    b = tci "body" "coverpage" "coverpage"
+      .> tc "div" "titleContainer"
+      .> (h "h1" "title1a" "In the"
+        # h "h1" "title1b" "Flow"
+        # h "h2" "title2" "A design guide to flowing style EPUBs"
+        # h "h2" "title3" "Version 3.3"
+        )
+    h n i s = ti n i .> string s
+    ti n i = element n .@ attrs [("id", i)]
+    tc n c = element n .@ attrs [("class", c)]
+    tci n c i = element n .@ attrs [("class", c), ("id", i)]
+
+xhtml :: Xml repr => repr Element
+xhtml = element "html" .@ attrs [("xmlns", "http://www.w3.org/1999/xhtml"), ("xmlns:epub", "http://www.idpf.org/2007/ops")]
+
+head :: Xml repr => String -> repr Element
+head t = element "head" .> (element "title" .> string t # link)
+
+link :: Xml repr => repr Element
+link = element "link" .@ (
+  attribute "rel" .= value "stylesheet"
+  # attribute "href" .= value "css/flowing.css"
+  # attribute "type" .= value "text/css"
+  )
 
 attrs :: Xml repr => [(String {- attribute -}, String {- value -})] -> repr Attribution
 attrs = foldr1 (#) . map (\(a, v) -> attribute a .= value v)
