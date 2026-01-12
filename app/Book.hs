@@ -382,6 +382,14 @@ bibliographyXhtml = tpl "Flowing Example" (
   )
   )
 
+balloon_dataXhtml :: Xml repr => repr Element
+balloon_dataXhtml = tpl "Flowing Example" (
+  element "body" .> tc "div" "chapter" .> (
+    tnvs "img" [("class", "leftImage"), ("src", "images/balloon_data.png"), ("alt", "Hot air balloon mass breakdown image")]
+    # p "Despite its seeming simplicity, a traditional hot air balloon consists of numerous distinct components that work together in perfect harmony to keep it aloft and under control. The vast majority of a balloon’s volume is, indeed, hot air. That buoyancy counterbalances the weight of the passengers, here by a roughly eight-to-one ratio — the maximum of five people equaling ten percent of the overall weight. The basket that holds them amounts to the equivalent of one additional passenger. Half the weight of the passengers combined is required for the requisite fuel. The air is heated by a double burner, the smallest of all the components. And finally, there is the envelope itself. \"envelope\" being the term for the fabric that contains the hot air."
+  )
+  )
+
 aside :: Xml repr => String -> String -> repr Element
 aside i s = element "aside" .@ attrs [("id", i), ("epub:type", "footnote")] .> string s
 
