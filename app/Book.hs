@@ -151,7 +151,7 @@ chapter1Xhtml :: Xml repr => repr Element
 chapter1Xhtml = doc $ xhtml .> (head "A Guide to the EPUB Flowing Text Format" # b)
   where
     b = element "body" .> tc "div" "chapter" .> (
-      element "h1" .> ti' "span" "p01" .> string "A Guide to the EPUB Flowing Text Format"
+      element "h1" .> pb "p01" .> string "A Guide to the EPUB Flowing Text Format"
       # p "This short guide was designed to serve as an example of a “flowing” style of book. It is, in essence, a book about how to make a book. A “flowing” book employs text that flows from page to page. This approach allows readers to change the text size to suit their needs. This manual contains examples of content and formatting supported by the flowing book format and guidance on how to implement these features. By unzipping this EPUB, you can look at the files that were used to build this book, and get an understanding of how it was created."
       # pci "quote" "font-color" "Your book can become more visually interesting simply by defining the style, color, size, and font of a single line of text."
       # tis "h3" "font-style" "Font Styles"
@@ -164,25 +164,25 @@ chapter1Xhtml = doc $ xhtml .> (head "A Guide to the EPUB Flowing Text Format" #
         element "li" .> string "Normal"
         # tc "li" "bold" .> string "Bold"
         )
-      # tc "section" "heading-with-text" .> (
+      # section (
         ts "h3" "System Fonts"
         # p "There are more than 60 font families in iOS that are available for your book to reference in the Apple Books app. These fonts are called system fonts. Here is an example of the system font “Courier New”:"
         # pc "system-font example ibooks-use-specified-font" "The quick brown fox jumps over the lazy dog."
       )
-      # tc "section" "heading-with-text" .> (
+      # section (
         ti "h3" "embedded-font" .> (
-          ti' "span" "p02"
+          pb "p02"
           # string "Embedded Fonts"
           )
         # p "If you have your own font that you want to use and you have the appropriate license for it, then you can embed that font in your book. Here is an example of an embedded font:"
         # pc "embedded-font example" "The quick brown fox jumps over the lazy dog."
       )
-      # tc "section" "heading-with-text" .> (
+      # section (
         tis "h3" "soft-hyphen" "Soft Hyphens"
         # p "Soft hyphens define the logical breaking point in a long word. They are especially useful in long headings and in hyperlinks. For example:"
         # pc "indent-block" "How can you expect to use a long word such as “super&#173;cali&#173;fragi&#173;listic&#173;expi&#173;ali&#173;docious” in a sentence without it breaking a line or leaving an unacceptable amount of space after a premature line break?"
       )
-      # tc "section" "heading-with-text" .> (
+      # section (
         tis "h3" "list" "Lists"
         # p "Lists are best created using the HTML list element. Both numbered and bulleted lists are supported."
       )
@@ -202,8 +202,8 @@ chapter1Xhtml = doc $ xhtml .> (head "A Guide to the EPUB Flowing Text Format" #
         # li "Frank Coraci (2004)"
         # li "Samuel Tourneux (2021)"
         )
-      # ti' "span" "p03"
-      # tc "section" "heading-with-text" .> (
+      # pb "p03"
+      # section (
         tis "h3" "pagebreak" "Page Breakes"
         # p "Apple Books will always create a page break at the end of an XHTML document. If a page break is needed within a document, use the CSS page break property. Apple Books supports “page-break-before” and “page-break-after”."
         # pc "pagebreak" "A page break will occur after this sentence."
@@ -213,33 +213,33 @@ chapter1Xhtml = doc $ xhtml .> (head "A Guide to the EPUB Flowing Text Format" #
         # p "Add styling to your book content by adding CSS in your document.  There are many types of styling that can be applied to the content in a book utilizing CSS styling rules.  For example, the first line of this paragraph is styled to be bold without calling out the line separately in the content."
         # pi' "indented" (string "It is possible to have a section of text indented when you want to call out something unique in the content.  This particular paragraph has an " # tcs "span" "italic" "‘indented’" # string " class defined, and within the flowing.css additional margins are specified in the " # tcs "span" "italic" "‘.chapter p.indented’" # string " selector." )
         )
-      # ti' "span" "p04"
-      # tc "section" "heading-with-text" .> (
+      # pb "p04"
+      # section (
         tis "h3" "links" "Links"
         # p "Links can take the reader to locations within the book or outside of the book.  You can:"
         )
       # element "ul" .> (
         li' (
           string "Link to a website like "
-          # a "https://apple.com" "Apple"
+          # ahs "https://apple.com" "Apple"
           # string ", or "
-          # a "https://authors.apple.com" "Apple Books for Authors")
+          # ahs "https://authors.apple.com" "Apple Books for Authors")
         # li' (
           string "Add an email link, such as one that will open an email to "
-          # a "mailto:ebookquery@apple.com?subject=Testing the mailto link" "Apple Books")
+          # ahs "mailto:ebookquery@apple.com?subject=Testing the mailto link" "Apple Books")
         # li' (
           string "Include a telephone number: "
-          # a"tel:+1-888-555-5555" "1-888-555-5555")
+          # ahs "tel:+1-888-555-5555" "1-888-555-5555")
         # li' (
           string "Jump to a book in Apple Books, such as "
-          # a "https://books.apple.com/us/book/the-land-that-time-forgot/id499194834" "The Land That Time Forgot"
+          # ahs "https://books.apple.com/us/book/the-land-that-time-forgot/id499194834" "The Land That Time Forgot"
           )
         )
-        # tc "section" "heading-with-text" .> (
+        # section (
           tis "h3" "side-bar" "Sidebars"
           # p "Sidebars are easily created using the CSS float property. The width of sidebars should be defined in % so that they can adjust to different screen sizes."
         )
-        # tc "section" "heading-with-text" .> (
+        # section (
           tis "h3" "poup-up" "Pop-up Notes"
           # p' (string "This paragraph includes superscripts"
             # supihs "one" "endnotes.xhtml#one" "1"
@@ -247,7 +247,7 @@ chapter1Xhtml = doc $ xhtml .> (head "A Guide to the EPUB Flowing Text Format" #
             # supihs "two" "endnotes.xhtml#two" "2"
             # string " will appear in a pop-up.")
         )
-        # tc "section" "heading-with-text" .> (
+        # section (
           ts "h3" "Custom Text Paths"
           # p "An SVG path can be used to create custom text paths similar to the example below."
           # svgiwh "svg" "500px" "500px" (
@@ -256,6 +256,131 @@ chapter1Xhtml = doc $ xhtml .> (head "A Guide to the EPUB Flowing Text Format" #
           )
         )
       )
+
+chapter2Xhtml :: Xml repr => repr Element
+chapter2Xhtml = doc $ xhtml .> (
+  head "Flowing Example"
+  # element "body" .> tc "div" "chapter" .> (
+    element "h1" .> (pb "p05" # string "Media")
+    # p' (string "It is easy to enhance a book with images, audio, video, and PDFs. This chapter includes the supported media formats and demonstrates how to include them in a book. For full details on encoding media, please refer to the "
+      # ahs "https://help.apple.com/itc/booksassetguide" "Apple Books Asset Guide.")
+    # section (
+        ts "h3" "Images"
+        # p "Apple Books supports JPG, PNG, and GIF images. Apple Books will scale large images so that they fit on a page without clipping them at a page break. All images must be under 4 million pixels (the height multiplied by the width must be under 4 million)."
+        # pb "p06"
+        # element "figure" .> (
+          imgisa "image" "images/hot_air_balloon.jpg" "This is a partial photo of a rainbow-colored hot air balloon, lit by sunlight against a cloudless blue sky"
+          # ts "figcaption" "You can add captions to photos."
+        )
+      )
+    # p' (tcs "span" "header" "Figures."
+      # string " The above image is sized by applying a left and right margin to the containing figure. Sizing using relative units like percentage will ensure that the layout is flexible for different page sizes on different devices."
+    )
+    # section (
+        tis "h3" "audio" "Images"
+        # p "Embed audio using the HTML audio element. The width of the audio element should be defined in relative units. Listen to the sound that a hot air balloon makes."
+        # tnvs "audio" [("src", "audio/Hot_Air_Audio.m4a"), ("controls", "controls")]
+      )
+    # section (
+        tis "h3" "video" "Video"
+        # p "Embed video using the HTML video element."
+        # tnvs "video" [("src", "video/inflating-balloon.mp4"), ("controls", "controls"), ("poster", "images/inflating-poster-image.png"), ("alt", "This is a video of the interior of a large, multicolored hot air balloon, partially inflated.")]
+      )
+    # section (
+        ts "h3" "Non-linear Documents"
+        # p "A non-linear document is content that is supplemental to the book and is outside of the linear reading flow. When a reader selects a link that leads to a non-linear document, the document opens in a separate window that overlays the book. Because the window is outside the flow of the book, it maintains its layout and formatting and can be panned and zoomed."
+        # p "The following image is an example of a non-linear document. The image links to an HTML version of the chart."
+        # tc "div" "image" .> (
+          pb "p08"
+          # ah "balloon_data.xhtml" (imgisa "non-linear" "images/balloon_data.png" "image links to a document about hot air balloon mass breakdown")
+        )
+      )
+      # section (
+        tc "h3" "title" .> (pb "p07" # string "Embedded PDF")
+        # p "Embedded PDFs use a placeholder image wrapped with a standard anchor element to link to the PDF file. When the image is tapped, the PDF opens in a separate view where the reader can pan and zoom."
+        # tc "div" "image" .> ah "pdf/luftschiffahrt.pdf" (imgisa "pdf" "images/luftschiffahrt-poster.png" "This is a hand-drawn collection of 13 different early flying machines, under the label Luftschiffahrt, which is the German word for aviation.")
+      )
+      # section (
+        ts "h3" "Large Tables"
+        # p "Apple Books will resize large tables to fit the width of the page. The reader can tap the table to open it into a view where they can zoom in on the table’s cells."
+        # tnvs "table" [("id", "table"), ("alt", "This is a chart showing the relative contribution of six items to the combined mass of a balloon. From highest to lowest, these consist of: hot air (79%), 5 passengers (10%), fuel tanks (5%), envelope (3%), basket (2%), and double burner (1%).")] .> (
+          element "thread" .> tr (
+            th "Component"
+            # th "Pounds"
+            # th "Kilograms"
+            # th "Mass Fraction"
+          )
+          # element "tbody" .> (
+            tr (
+              element "td" .> (string "2,800 m" # sup' "3" # string " (100,000 cu ft) envelope")
+              # td "250"
+              # td "113.4"
+              # td "3.3%")
+            # tr (
+              td "5-passenger basket"
+              # td "140"
+              # td "63.5"
+              # td "1.9%"
+            )
+            # tr (
+              td "Double burner"
+              # td "50"
+              # td "22.7"
+              # td "0.7%"
+            )
+            # tr (
+              td "3 76L (20 US gal) fuel tanks full of propane"
+              # td "3x135 = 405"
+              # td "183.7"
+              # td "5.4%"
+            )
+            # tr (
+              td "5 passengers"
+              # td "5x150 = 750"
+              # td "340.2"
+              # td "10%"
+            )
+            # tr (
+              td "Subtotal"
+              # td "1595"
+              # td "723.5"
+              # td "21.2%"
+            )
+            # tr (
+              element "td" .> (string "2,800 m" # sup' "3" # string " (100,000 cu ft) of heated air")
+              # td "5922"
+              # td "2686.2"
+              # td "78.8%")
+          )
+          # element "tfoot" .> (
+            tr (
+              td "Total"
+              # td "(3.76 tons) 7517"
+              # td "3409.7"
+              # td "100.0%")
+          )
+        )
+      )
+  )
+  )
+
+tr :: Xml repr => repr Element -> repr Element
+tr e = element "tr" .> e
+
+th :: Xml repr => String -> repr Element
+th = ts "th"
+
+td :: Xml repr => String -> repr Element
+td = ts "td"
+
+sup' :: Xml repr => String -> repr Element
+sup' = ts "sup"
+
+section :: Xml repr => repr Element -> repr Element
+section e = tc "section" "heading-with-text" .> e
+
+imgisa :: Xml repr => String -> String -> String -> repr Element
+imgisa i s a = element "img" .@ attrs [("id", i), ("src", s), ("alt", a)]
 
 svgiwh :: Xml repr => String -> String -> String -> repr Element -> repr Element
 svgiwh i w h e = element "svg" .@ attrs [("id", i), ("width", w), ("height", h), ("xmlns", "http://www.w3.org/2000/svg"), ("xmlns:xlink", "http://www.w3.org/1999/xlink")] .> e
@@ -278,10 +403,15 @@ link = element "link" .@ (
 
 ti :: Xml repr => String -> String -> repr Element
 ti n i = element n .@ attrs [("id", i)]
-ti' :: Xml repr => String -> String -> repr Element
-ti' n i = element n .@ attrs [("id", i), ("epub:type", "pagebreak")]
+
+tnvs :: Xml repr => String -> [(String, String)] -> repr Element
+tnvs n nvs = element n .@ attrs nvs
+
+pb :: Xml repr => String -> repr Element
+pb i = element "span" .@ attrs [("id", i), ("epub:type", "pagebreak")]
 tc :: Xml repr => String -> String -> repr Element
 tc n c = element n .@ attrs [("class", c)]
+
 tci :: Xml repr => String -> String -> String -> repr Element
 tci n c i = element n .@ attrs [("class", c), ("id", i)]
 
@@ -321,5 +451,8 @@ li = ts "li"
 li' :: Xml repr => repr Element -> repr Element
 li' e = element "li" .> e
 
-a :: Xml repr => String -> String -> repr Element
-a h s = element "a" .@ (attribute "href" .= value h) .> string s
+ahs :: Xml repr => String -> String -> repr Element
+ahs h s = element "a" .@ (attribute "href" .= value h) .> string s
+
+ah :: Xml repr => String -> repr Element -> repr Element
+ah h e = element "a" .@ (attribute "href" .= value h) .> e
