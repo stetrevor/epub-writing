@@ -63,11 +63,12 @@ executable book-editing
 
   -- Modules included in this executable, other than Main.
   other-modules:
+    Book.Epub
     Book.Files
     Book.Styles
     Book.Xmls
-    Epub
     File
+    Interpreters
     Style
     Xml
 
