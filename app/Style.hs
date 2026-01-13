@@ -36,7 +36,7 @@ instance Style S where
   
 
 indent :: Int -> String
-indent n = concat (replicate n "  ")
+indent n = concat (replicate n "    ")
 
 view :: S a -> String
 view (S a) = a 0
