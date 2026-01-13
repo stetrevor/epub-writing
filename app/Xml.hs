@@ -1,9 +1,4 @@
-{-# LANGUAGE LambdaCase #-}
-{-# LANGUAGE DataKinds #-}
-{-# LANGUAGE KindSignatures #-}
-{-# LANGUAGE PolyKinds #-}
 {-# LANGUAGE TupleSections #-}
-{-# LANGUAGE InstanceSigs #-}
 module Xml where
 
 class Xml repr where
@@ -47,7 +42,6 @@ instance Xml S where
       nvs x y = x ++ " " ++ y
   S (a1, a2, _) .> b = S (a1, a2, view b)
   S (a1, _, a3) .@ S (_, b2, _) = S (a1, b2, a3)
-  (.=) :: S Attribute -> S Value -> S Attribution
   S (_, _, a) .= S (_, _, b) = S ("", a ++ "=\"" ++ b ++ "\"", "")
   element n = S (n, "", "")
   attribute = S . ("", "", )
