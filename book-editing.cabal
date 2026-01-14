@@ -67,6 +67,7 @@ executable book-editing
     Book.Files
     Book.Styles
     Book.Xmls
+    Epub
     File
     Interpreters
     Style
@@ -87,6 +88,7 @@ executable book-editing
     , base       ^>=4.20.0.0
     , directory
     , filepath
+    , text
     , zip
 
   -- Directories containing source files.

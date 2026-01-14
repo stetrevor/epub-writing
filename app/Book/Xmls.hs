@@ -1,6 +1,8 @@
+{-# LANGUAGE OverloadedStrings #-}
 module Book.Xmls where
 import Xml
 import Prelude hiding (pi, head)
+import Data.Text (Text)
 
 containerXml :: Xml repr => repr Element
 containerXml = doc $ element "container" .@ (attribute "version" .= value "1.0" # attribute "xmlns" .= value "urn:oasis:names:tc:opendocument:xmlns:container") .> element "rootfiles" .> element "rootfile" .@ (attribute "full-path" .= value "OEBPS/content.opf" # attribute "media-type" .= value "application/oebps-package+xml")
@@ -12,7 +14,7 @@ opf = doc $ element "package" .@ attrs [("xmlns","http://www.idpf.org/2007/opf")
       md, mf, sp :: Xml repr => repr Element
       md = element "metadata" .@ attrs [("xmlns:opf", "http://www.idpf.org/2007/opf"), ("xmlns:dc", "http://purl.org/dc/elements/1.1/")]
         .> (element "dc:title" .> string "Apple Books EPUB Example v3.3"
-          # element "dc:identifier" .@ (attribute "id" .= value "bookid") .> string "012345678"
+          # element "dc:identifier" .@ (attribute "id" .= value "bookid") .> string "0123456789"
           # element "dc:language" .> string "en"
           # element "meta" .@ (attribute "property" .= value "dcterms:modified") .> string "2024-05-01T01:00:00Z"
           # element "dc:rights" .> string "This book is copyrighted by Apple Inc and must not be shared."
@@ -133,8 +135,8 @@ tocXhtml = doc $ html .> (head "Flowing Example" # b)
       element "a" .@ (attribute "href" .= value hr) .> string s
       # es
       )
-    liach1 hr s = element "li" .> element "a" .@ (attribute "href" .= value ("chapter1.xhtml#" ++ hr)) .> string s
-    liach2 hr s = element "li" .> element "a" .@ (attribute "href" .= value ("chapter2.xhtml#" ++ hr)) .> string s
+    liach1 hr s = element "li" .> element "a" .@ (attribute "href" .= value ("chapter1.xhtml#" <> hr)) .> string s
+    liach2 hr s = element "li" .> element "a" .@ (attribute "href" .= value ("chapter2.xhtml#" <> hr)) .> string s
 
 coverXhtml :: Xml repr => repr Element
 coverXhtml = tpl "Flowing example" (
@@ -390,10 +392,10 @@ balloon_dataXhtml = tpl "Flowing Example" (
   )
   )
 
-aside :: Xml repr => String -> String -> repr Element
+aside :: Xml repr => Text -> Text -> repr Element
 aside i s = element "aside" .@ attrs [("id", i), ("epub:type", "footnote")] .> string s
 
-tpl :: Xml repr => String -> repr Element -> repr Element
+tpl :: Xml repr => Text -> repr Element -> repr Element
 tpl t e = doc $ xhtml .> (
   head t
   # e)
@@ -401,31 +403,31 @@ tpl t e = doc $ xhtml .> (
 tr :: Xml repr => repr Element -> repr Element
 tr e = element "tr" .> e
 
-th :: Xml repr => String -> repr Element
+th :: Xml repr => Text -> repr Element
 th = ts "th"
 
-td :: Xml repr => String -> repr Element
+td :: Xml repr => Text -> repr Element
 td = ts "td"
 
-sup' :: Xml repr => String -> repr Element
+sup' :: Xml repr => Text -> repr Element
 sup' = ts "sup"
 
 section :: Xml repr => repr Element -> repr Element
 section e = tc "section" "heading-with-text" .> e
 
-imgisa :: Xml repr => String -> String -> String -> repr Element
+imgisa :: Xml repr => Text -> Text -> Text -> repr Element
 imgisa i s a = element "img" .@ attrs [("id", i), ("src", s), ("alt", a)]
 
-svgiwh :: Xml repr => String -> String -> String -> repr Element -> repr Element
+svgiwh :: Xml repr => Text -> Text -> Text -> repr Element -> repr Element
 svgiwh i w h e = element "svg" .@ attrs [("id", i), ("width", w), ("height", h), ("xmlns", "http://www.w3.org/2000/svg"), ("xmlns:xlink", "http://www.w3.org/1999/xlink")] .> e
 
-supihs :: Xml repr => String -> String -> String -> repr Element
+supihs :: Xml repr => Text -> Text -> Text -> repr Element
 supihs i h s = element "sup" .> element "a" .@ attrs [("epub:type", "noteref"), ("href", h), ("id", i)] .> string s
 
 xhtml :: Xml repr => repr Element
 xhtml = element "html" .@ attrs [("xmlns", "http://www.w3.org/1999/xhtml"), ("xmlns:epub", "http://www.idpf.org/2007/ops")]
 
-head :: Xml repr => String -> repr Element
+head :: Xml repr => Text -> repr Element
 head t = element "head" .> (element "title" .> string t # link)
 
 link :: Xml repr => repr Element
@@ -435,58 +437,58 @@ link = element "link" .@ (
   # attribute "type" .= value "text/css"
   )
 
-ti :: Xml repr => String -> String -> repr Element
+ti :: Xml repr => Text -> Text -> repr Element
 ti n i = element n .@ attrs [("id", i)]
 
-tnvs :: Xml repr => String -> [(String, String)] -> repr Element
+tnvs :: Xml repr => Text -> [(Text, Text)] -> repr Element
 tnvs n nvs = element n .@ attrs nvs
 
-pb :: Xml repr => String -> repr Element
+pb :: Xml repr => Text -> repr Element
 pb i = element "span" .@ attrs [("id", i), ("epub:type", "pagebreak")]
-tc :: Xml repr => String -> String -> repr Element
+tc :: Xml repr => Text -> Text -> repr Element
 tc n c = element n .@ attrs [("class", c)]
 
-tci :: Xml repr => String -> String -> String -> repr Element
+tci :: Xml repr => Text -> Text -> Text -> repr Element
 tci n c i = element n .@ attrs [("class", c), ("id", i)]
 
-attrs :: Xml repr => [(String {- attribute -}, String {- value -})] -> repr Attribution
+attrs :: Xml repr => [(Text {- attribute -}, Text {- value -})] -> repr Attribution
 attrs = foldr (#) empty . map (\(a, v) -> attribute a .= value v)
 
-p :: Xml repr => String -> repr Element
+p :: Xml repr => Text -> repr Element
 p s = element "p" .> string s
 
 p' :: Xml repr => repr Element -> repr Element
 p' e = element "p" .> e
 
-pc :: Xml repr => String -> String -> repr Element
+pc :: Xml repr => Text -> Text -> repr Element
 pc c s = tc "p" c .> string s
 
-pi :: Xml repr => String -> String -> repr Element
+pi :: Xml repr => Text -> Text -> repr Element
 pi i s = ti "p" i .> string s
 
-pi' :: Xml repr => String -> repr Element -> repr Element
+pi' :: Xml repr => Text -> repr Element -> repr Element
 pi' i e = ti "p" i .> e
 
-pci :: Xml repr => String -> String -> String -> repr Element
+pci :: Xml repr => Text -> Text -> Text -> repr Element
 pci c i s = tci "p" c i .> string s
 
-tis :: Xml repr => String -> String -> String -> repr Element
+tis :: Xml repr => Text -> Text -> Text -> repr Element
 tis n i s = ti n i .> string s
 
-tcs :: Xml repr => String -> String -> String -> repr Element
+tcs :: Xml repr => Text -> Text -> Text -> repr Element
 tcs n c s = tc n c .> string s
 
-ts :: Xml repr => String -> String -> repr Element
+ts :: Xml repr => Text -> Text -> repr Element
 ts n s = element n .> string s
 
-li :: Xml repr => String -> repr Element
+li :: Xml repr => Text -> repr Element
 li = ts "li"
 
 li' :: Xml repr => repr Element -> repr Element
 li' e = element "li" .> e
 
-ahs :: Xml repr => String -> String -> repr Element
+ahs :: Xml repr => Text -> Text -> repr Element
 ahs h s = element "a" .@ (attribute "href" .= value h) .> string s
 
-ah :: Xml repr => String -> repr Element -> repr Element
+ah :: Xml repr => Text -> repr Element -> repr Element
 ah h e = element "a" .@ (attribute "href" .= value h) .> e

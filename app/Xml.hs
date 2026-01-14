@@ -1,5 +1,8 @@
 {-# LANGUAGE TupleSections #-}
+{-# LANGUAGE OverloadedStrings #-}
 module Xml where
+
+import Data.Text as T
 
 class Xml repr where
   doc :: repr Element -> repr Element
@@ -7,10 +10,10 @@ class Xml repr where
   (.>) :: repr Element {- parent -} -> repr Element {- child -} -> repr Element
   (.@) :: repr Element -> repr Attribution -> repr Element
   (.=) :: repr Attribute -> repr Value -> repr Attribution
-  element :: String {- name -} -> repr Element
-  attribute :: String {- name -} -> repr Attribute
-  value :: String {- value -} -> repr Value
-  string :: String -> repr Element
+  element :: Text {- name -} -> repr Element
+  attribute :: Text {- name -} -> repr Attribute
+  value :: Text {- value -} -> repr Value
+  string :: Text -> repr Element
   empty :: repr a
 
 data Element
@@ -23,26 +26,27 @@ infixr 6 .>
 infixr 7 .@
 infixr 8 .=
 
-newtype S a = S (String {- name -}, String {- attribution -}, String {- children -}) deriving Show
+newtype S a = S (Text {- name -}, Text {- attribution -}, Text {- children -}) deriving Show
 
-view :: S a -> String
+view :: S a -> Text
 view (S (n, nvs, c)) 
-  | null c = "<" ++ n ++ nvs' ++ "/>"
-  | null n = c
-  | otherwise = "<" ++ n ++ nvs' ++ ">" ++ c ++ "</" ++ n ++ ">"
+  | T.null c = "<" <> n <> nvs' <> "/>"
+  | T.null n = c
+  | otherwise = "<" <> n <> nvs' <> ">" <> c <> "</" <> n <> ">"
   where
-    nvs' = if null nvs then "" else " " ++ nvs
+    nvs' = if T.null nvs then "" else " " <> nvs
 
 instance Xml S where
-  doc a = S ("", "", "<?xml version=\"1.0\"?>" ++ view a)
-  a@(S (_, a2, _)) # b@(S (_, b2, _)) = S ("", nvs a2 b2, view a ++ view b)
+  doc a = S ("", "", "<?xml version=\"1.0\"?>" <> view a)
+  a@(S (_, a2, _)) # b@(S (_, b2, _)) = S ("", nvs a2 b2, view a <> view b)
     where
+      nvs :: Text -> Text -> Text
       nvs "" y = y
       nvs x "" = x
-      nvs x y = x ++ " " ++ y
+      nvs x y = x <> " " <> y
   S (a1, a2, _) .> b = S (a1, a2, view b)
   S (a1, _, a3) .@ S (_, b2, _) = S (a1, b2, a3)
-  S (_, _, a) .= S (_, _, b) = S ("", a ++ "=\"" ++ b ++ "\"", "")
+  S (_, _, a) .= S (_, _, b) = S ("", a <> "=\"" <> b <> "\"", "")
   element n = S (n, "", "")
   attribute = S . ("", "", )
   value = S . ("", "", )
@@ -64,7 +68,7 @@ instance (Xml repr, Xml repr') => Xml (Dup repr repr') where
   attribute s = Dup (attribute s, attribute s)
   value s = Dup (value s, value s)
   string s = Dup (string s, string s)
-  empty = Dup (empty, empty)
+  empty = Dup (Xml.empty, Xml.empty)
 
 consumeXml :: (Xml repr, Xml repr') => (repr a1, repr' a1) -> (repr a1 -> a2) -> (repr' a1 -> b) -> (a2, b)
 consumeXml e f g = (f e1, g e2)
