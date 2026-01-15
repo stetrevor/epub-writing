@@ -303,7 +303,7 @@ chapter2Xhtml = tpl "Flowing Example" (element "body" .> tc "div" "chapter" .> (
         ts "h3" "Large Tables"
         # p "Apple Books will resize large tables to fit the width of the page. The reader can tap the table to open it into a view where they can zoom in on the table's cells."
         # tnvs "table" [("id", "table"), ("alt", "This is a chart showing the relative contribution of six items to the combined mass of a balloon. From highest to lowest, these consist of: hot air (79%), 5 passengers (10%), fuel tanks (5%), envelope (3%), basket (2%), and double burner (1%).")] .> (
-          element "thread" .> tr (
+          element "thead" .> tr (
             th "Component"
             # th "Pounds"
             # th "Kilograms"
@@ -311,7 +311,7 @@ chapter2Xhtml = tpl "Flowing Example" (element "body" .> tc "div" "chapter" .> (
           )
           # element "tbody" .> (
             tr (
-              element "td" .> (string "2,800 m" # sup' "3" # string " (100,000 cu ft) envelope")
+              element "td" .> (string "2,800 m" # sup' "3" # string " (100,000 cu ft) envelope")
               # td "250"
               # td "113.4"
               # td "3.3%")
@@ -346,7 +346,7 @@ chapter2Xhtml = tpl "Flowing Example" (element "body" .> tc "div" "chapter" .> (
               # td "21.2%"
             )
             # tr (
-              element "td" .> (string "2,800 m" # sup' "3" # string " (100,000 cu ft) of heated air")
+              element "td" .> (string "2,800 m" # sup' "3" # string " (100,000 cu ft) of heated air")
               # td "5922"
               # td "2686.2"
               # td "78.8%")
