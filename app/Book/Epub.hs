@@ -1,32 +1,60 @@
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE NamedFieldPuns #-}
 module Book.Epub where
 import System.Directory (createDirectoryIfMissing, copyFile, listDirectory, doesDirectoryExist, removeDirectoryRecursive, removeFile)
 import Codec.Archive.Zip (createArchive, addEntry, CompressionMethod (..), mkEntrySelector, packDirRecur, withArchive)
 import System.FilePath (takeDirectory, (</>))
 import Control.Monad (forM_)
-import Book.Xmls (containerXml, opf, balloon_dataXhtml, bibliographyXhtml, chapter1Xhtml, chapter2Xhtml, coverXhtml, endnotesXhtml, tocXhtml)
-import Xml (view)
+import Book.Xmls (containerXml, opf, balloon_dataXhtml, bibliographyXhtml, chapter1Xhtml, chapter2Xhtml, coverXhtml, endnotesXhtml, tocXhtml, attrs)
+import Xml (view, Xml (..), Element)
 import Data.Text (Text)
+import qualified Data.Text as T
 import Data.Text.IO as T
 
 -- TODO: fix encoding, fix toc
 
-assets :: [String]
+assets :: [Asset]
 assets = [
-      "audio/Hot_Air_Audio.m4a"
-    , "fonts/DrukWide-Medium.ttf"
-    , "images/balloon_data.png"
-    , "images/chart.png"
-    , "images/cover-image.png"
-    , "images/frequency.jpg"
-    , "images/hot_air_balloon.jpg"
-    , "images/inflating-poster-image.png"
-    , "images/luftschiffahrt-poster.png"
-    , "pdf/luftschiffahrt.pdf"
-    , "video/inflating-balloon.mp4"
-    , "css/balloon_data.css"
-    , "css/flowing.css"
+      audioA "aud1" "audio/Hot_Air_Audio.m4a"
+    , fontA "font-DrukWide" "fonts/DrukWide-Medium.ttf"
+    , pngA "img3" "images/balloon_data.png"
+    , pngA "img-chart" "images/chart.png"
+    , pngA "cover-image" "images/cover-image.png"
+    , jpgA "frequency" "images/frequency.jpg"
+    , jpgA "img2" "images/hot_air_balloon.jpg"
+    , pngA "img4" "images/inflating-poster-image.png"
+    , pngA "img5" "images/luftschiffahrt-poster.png"
+    , pdfA "pdf" "pdf/luftschiffahrt.pdf"
+    , videoA "vid1" "video/inflating-balloon.mp4"
+    , cssA "css-cht" "css/balloon_data.css"
+    , cssA "css-flo" "css/flowing.css"
     ]
+
+data Asset = Asset { aid :: Text, ahref :: Text, amt :: Text }
+
+cssA :: Text -> Text -> Asset
+cssA aid ahref = Asset { aid, ahref, amt = "text/css" } 
+
+fontA :: Text -> Text -> Asset
+fontA aid ahref = Asset { aid, ahref, amt = "application/x-font-ttf" } 
+
+audioA :: Text -> Text -> Asset
+audioA aid ahref = Asset { aid, ahref, amt = "audio/mp4" } 
+
+videoA :: Text -> Text -> Asset
+videoA aid ahref = Asset { aid, ahref, amt = "video/mp4" } 
+
+pdfA :: Text -> Text -> Asset
+pdfA aid ahref = Asset { aid, ahref, amt = "application/pdf" } 
+
+jpgA :: Text -> Text -> Asset
+jpgA aid ahref = Asset { aid, ahref, amt = "image/jpeg" } 
+
+pngA :: Text -> Text -> Asset
+pngA aid ahref = Asset { aid, ahref, amt = "image/png" } 
+
+assetXml :: Xml repr => Asset -> repr Element
+assetXml x = element "item" .@ attrs [("id", aid x), ("href", ahref x), ("media-type", amt x)]
 
 gen :: String {- output epub name -} -> IO ()
 gen n = do
@@ -35,7 +63,7 @@ gen n = do
   removeAllFilesUnderDir ".output-epub"
 
   -- Copy files
-  mapM_ (copy "./app/assets" ".output-epub/OEBPS") assets
+  mapM_ (copy "./app/assets" ".output-epub/OEBPS" . T.unpack . ahref) assets
   genContainerXml
   mapM_ (uncurry genF) [("content.opf", view opf)
     , ("balloon_data.xhtml", view balloon_dataXhtml)
