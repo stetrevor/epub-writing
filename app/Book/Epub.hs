@@ -56,8 +56,8 @@ pngA aid ahref = Asset { aid, ahref, amt = "image/png" }
 assetXml :: Xml repr => Asset -> repr Element
 assetXml x = element "item" .@ attrs [("id", aid x), ("href", ahref x), ("media-type", amt x)]
 
-gen :: String {- output epub name -} -> IO ()
-gen n = do
+gen :: String {- output epub name -} -> [Asset] -> IO ()
+gen n xs = do
   -- Create output directory
   createDirectoryIfMissing True ".output-epub"
   removeAllFilesUnderDir ".output-epub"
@@ -65,7 +65,7 @@ gen n = do
   -- Copy files
   mapM_ (copy "./app/assets" ".output-epub/OEBPS" . T.unpack . ahref) assets
   genContainerXml
-  mapM_ (uncurry genF) [("content.opf", view (opf (foldr (#) Xml.empty (map assetXml assets))))
+  mapM_ (uncurry genF) [("content.opf", view (opf (foldr (#) Xml.empty (map assetXml xs))))
     , ("balloon_data.xhtml", view balloon_dataXhtml)
     , ("bibliography.xhtml", view bibliographyXhtml)
     , ("chapter1.xhtml", view chapter1Xhtml)
