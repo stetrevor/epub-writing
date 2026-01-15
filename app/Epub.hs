@@ -12,7 +12,38 @@ import Data.Text (Text)
 import qualified Data.Text as T
 import Data.Text.IO as T ( writeFile )
 
+genEpub :: String {- output epub name -} -> [Metadata] -> [Asset] -> [XhtmlFile] -> [SpineItem] -> IO ()
+genEpub n md as xs ys = do
+  -- Create output directory
+  createDirectoryIfMissing True ".output-epub"
+  removeAllFilesUnderDir ".output-epub"
+
+  -- Copy asset files
+  mapM_ (copy "./app/assets" ".output-epub/OEBPS" . T.unpack . ahref) as
+  -- Generate container.xml
+  genContainerXml
+  -- Generate content.opf
+  let md' = metadataXml md
+      ms = manifest as xs
+      sp = spine ys
+  genF "content.opf" (view (opf md' ms sp))
+  -- Generate xhtml files
+  mapM_ (\x -> genF (xhref x) (xtext x)) xs
+  -- mimetype has to be the first entry of the zip file.
+  s <- mkEntrySelector "mimetype"
+  let
+    p :: String
+    p = ".output-epub" </> (n <> ".epub")
+  createArchive p (addEntry Store "application/epub+zip" s)
+  withArchive p (packDirRecur Deflate mkEntrySelector ".output-epub")
+
+data Metadata = Title Text | Identifier Text | Lang Text | Modified Text | Rights Text | Creator Text | Version Text | SpecifiedFonts Bool | CoverImage Text
+
 data Asset = Asset { aid :: Text, ahref :: Text, amt :: Text }
+
+data XhtmlFile = XhtmlFile { xid :: Text, xhref :: Text, xp :: Maybe Text, xtext :: Text }
+
+data SpineItem = SpineItem { sid :: Text, linear :: Bool }
 
 cssA :: Text -> Text -> Asset
 cssA aid ahref = Asset { aid, ahref, amt = "text/css" } 
@@ -38,8 +69,6 @@ pngA aid ahref = Asset { aid, ahref, amt = "image/png" }
 assetXml :: Xml repr => Asset -> repr Element
 assetXml x = element "item" .@ attrs [("id", aid x), ("href", ahref x), ("media-type", amt x)]
 
-data XhtmlFile = XhtmlFile { xid :: Text, xhref :: Text, xp :: Maybe Text, xtext :: Text }
-
 xhtmlA :: Text -> Text -> Text -> XhtmlFile
 xhtmlA xid xhref xtext = XhtmlFile { xid, xhref, xtext, xp = Nothing }
 
@@ -55,27 +84,6 @@ xhtmlXml x = let
 
 manifest :: Xml repr => [Asset] -> [XhtmlFile] -> repr Element
 manifest xs ys = element "manifest" .> foldr (#) Xml.empty (map assetXml xs <> map xhtmlXml ys)
-
-genEpub :: String {- output epub name -} -> [Metadata] -> [Asset] -> [XhtmlFile] -> [SpineItem] -> IO ()
-genEpub n md as xs ys = do
-  -- Create output directory
-  createDirectoryIfMissing True ".output-epub"
-  removeAllFilesUnderDir ".output-epub"
-
-  -- Copy files
-  mapM_ (copy "./app/assets" ".output-epub/OEBPS" . T.unpack . ahref) as
-  genContainerXml
-  let md' = metadataXml md
-      ms = manifest as xs
-      sp = spine ys
-  mapM_ (uncurry genF) [("content.opf", view (opf md' ms sp))]
-  mapM_ (\x -> genF (xhref x) (xtext x)) xs
-  s <- mkEntrySelector "mimetype"
-  let
-    p :: String
-    p = ".output-epub" </> (n <> ".epub")
-  createArchive p (addEntry Store "application/epub+zip" s)
-  withArchive p (packDirRecur Deflate mkEntrySelector ".output-epub")
 
 genF :: Text -> Text -> IO ()
 genF h c = createFileWithDirs (".output-epub/OEBPS" </> T.unpack h) c
@@ -124,8 +132,6 @@ createFileWithDirs filePath content = do
 containerXml :: Xml repr => repr Element
 containerXml = doc $ element "container" .@ (attribute "version" .= value "1.0" # attribute "xmlns" .= value "urn:oasis:names:tc:opendocument:xmlns:container") .> element "rootfiles" .> element "rootfile" .@ (attribute "full-path" .= value "OEBPS/content.opf" # attribute "media-type" .= value "application/oebps-package+xml")
 
-data SpineItem = SpineItem { sid :: Text, linear :: Bool }
-
 spi :: Text -> SpineItem
 spi sid = SpineItem { sid, linear = True }
 
@@ -143,8 +149,6 @@ spine = (element "spine" .>) . Prelude.foldr (#) Xml.empty . map spiXml
 opf :: Xml repr => repr Element -> repr Element -> repr Element -> repr Element
 opf md mf sp = doc $ element "package" .@ attrs [("xmlns","http://www.idpf.org/2007/opf"),("unique-identifier", "bookid-3.3.0") ,("version", "3.3") , ("prefix", "rendition: http://www.idpf.org/vocab/rendition/# ibooks: http://vocabulary.itunes.apple.com/rdf/ibooks/vocabulary-extensions-1.0/") , ("xmlns:epub", "http://www.idpf.org/2007/ops") , ("xmlns:ibooks", "http://vocabulary.itunes.apple.com/rdf/ibooks/vocabulary-extensions-1.0/")]
     .> (md # mf # sp)
-
-data Metadata = Title Text | Identifier Text | Lang Text | Modified Text | Rights Text | Creator Text | Version Text | SpecifiedFonts Bool | CoverImage Text
 
 metadataXml :: Xml repr => [Metadata] -> repr Element
 metadataXml xs = element "metadata" .@ attrs [("xmlns:opf", "http://www.idpf.org/2007/opf"), ("xmlns:dc", "http://purl.org/dc/elements/1.1/")]
