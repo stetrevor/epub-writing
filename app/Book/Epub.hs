@@ -65,7 +65,7 @@ gen n = do
   -- Copy files
   mapM_ (copy "./app/assets" ".output-epub/OEBPS" . T.unpack . ahref) assets
   genContainerXml
-  mapM_ (uncurry genF) [("content.opf", view opf)
+  mapM_ (uncurry genF) [("content.opf", view (opf (foldr (#) Xml.empty (map assetXml assets))))
     , ("balloon_data.xhtml", view balloon_dataXhtml)
     , ("bibliography.xhtml", view bibliographyXhtml)
     , ("chapter1.xhtml", view chapter1Xhtml)

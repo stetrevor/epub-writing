@@ -7,11 +7,11 @@ import Data.Text (Text)
 containerXml :: Xml repr => repr Element
 containerXml = doc $ element "container" .@ (attribute "version" .= value "1.0" # attribute "xmlns" .= value "urn:oasis:names:tc:opendocument:xmlns:container") .> element "rootfiles" .> element "rootfile" .@ (attribute "full-path" .= value "OEBPS/content.opf" # attribute "media-type" .= value "application/oebps-package+xml")
 
-opf :: Xml repr => repr Element
-opf = doc $ element "package" .@ attrs [("xmlns","http://www.idpf.org/2007/opf"),("unique-identifier", "bookid-3.3.0") ,("version", "3.3") , ("prefix", "rendition: http://www.idpf.org/vocab/rendition/# ibooks: http://vocabulary.itunes.apple.com/rdf/ibooks/vocabulary-extensions-1.0/") , ("xmlns:epub", "http://www.idpf.org/2007/ops") , ("xmlns:ibooks", "http://vocabulary.itunes.apple.com/rdf/ibooks/vocabulary-extensions-1.0/")]
-    .> (md # mf # sp)
+opf :: Xml repr => repr Element -> repr Element
+opf xs = doc $ element "package" .@ attrs [("xmlns","http://www.idpf.org/2007/opf"),("unique-identifier", "bookid-3.3.0") ,("version", "3.3") , ("prefix", "rendition: http://www.idpf.org/vocab/rendition/# ibooks: http://vocabulary.itunes.apple.com/rdf/ibooks/vocabulary-extensions-1.0/") , ("xmlns:epub", "http://www.idpf.org/2007/ops") , ("xmlns:ibooks", "http://vocabulary.itunes.apple.com/rdf/ibooks/vocabulary-extensions-1.0/")]
+    .> (md # mf xs # sp)
     where
-      md, mf, sp :: Xml repr => repr Element
+      md, sp :: Xml repr => repr Element
       md = element "metadata" .@ attrs [("xmlns:opf", "http://www.idpf.org/2007/opf"), ("xmlns:dc", "http://purl.org/dc/elements/1.1/")]
         .> (element "dc:title" .> string "Apple Books EPUB Example v3.3"
           # element "dc:identifier" .@ (attribute "id" .= value "bookid") .> string "0123456789"
@@ -23,26 +23,15 @@ opf = doc $ element "package" .@ attrs [("xmlns","http://www.idpf.org/2007/opf")
           # element "meta" .@ (attribute "property" .= value "ibooks:specified-fonts") .> string "true"
           # element "meta" .@ (attribute "cover" .= value "cover-image")
         )
-      mf = element "manifest" .> (
-        css "css-flo" "css/flowing.css"
-        # css "css-cht" "css/balloon_data.css"
-        # font "font-DrukWide" "fonts/DrukWide-Medium.ttf"
-        # xhtml' "toc" "toc.xhtml" (attribute "properties" .= value "nav")
+      mf items = element "manifest" .> (
+        xhtml' "toc" "toc.xhtml" (attribute "properties" .= value "nav")
         # xhtmlih "cover" "cover.xhtml"
         # xhtml' "chapter1" "chapter1.xhtml" (attribute "properties" .= value "svg")
         # xhtmlih "chapter2" "chapter2.xhtml"
         # xhtmlih "end" "endnotes.xhtml"
         # xhtmlih "bib" "bibliography.xhtml"
         # xhtmlih "chart" "balloon_data.xhtml"
-        # audio "aud1" "audio/Hot_Air_Audio.m4a"
-        # video "vid1" "video/inflating-balloon.mp4"
-        # pdf "pdf" "pdf/luftschiffahrt.pdf"
-        # jpeg' "img1" "images/cover.jpg" (attribute "properties" .= value "cover-image")
-        # jpeg "img2" "images/hot_air_balloon.jpg"
-        # png "img3" "images/balloon_data.png"
-        # png "img4" "images/inflating-poster-image.png"
-        # png "img5" "images/luftschiffahrt-poster.png"
-        # png "cover-image" "images/cover-image.png"
+        # items
         )
       sp = element "spine" .> (
         itemref "cover"
@@ -52,16 +41,8 @@ opf = doc $ element "package" .@ attrs [("xmlns","http://www.idpf.org/2007/opf")
         # itemref "bib"
         # itemref' "chart" (attribute "linear" .= value "no")
         )
-      css i h = element "item" .@ (attribute "id" .= value i # attribute "href" .= value h # attribute "media-type" .= value "text/css")
-      font i h = element "item" .@ (attribute "id" .= value i # attribute "href" .= value h # attribute "media-type" .= value "application/x-font-ttf")
       xhtmlih i h = element "item" .@ (attribute "id" .= value i # attribute "href" .= value h # attribute "media-type" .= value "application/xhtml+xml")
       xhtml' i h nvs = element "item" .@ (attribute "id" .= value i # attribute "href" .= value h # attribute "media-type" .= value "application/xhtml+xml" # nvs)
-      audio i h = element "item" .@ (attribute "id" .= value i # attribute "href" .= value h # attribute "media-type" .= value "audio/mp4")
-      video i h = element "item" .@ (attribute "id" .= value i # attribute "href" .= value h # attribute "media-type" .= value "video/mp4")
-      pdf i h = element "item" .@ (attribute "id" .= value i # attribute "href" .= value h # attribute "media-type" .= value "application/pdf")
-      jpeg i h = element "item" .@ (attribute "id" .= value i # attribute "href" .= value h # attribute "media-type" .= value "image/jpeg")
-      jpeg' i h nvs = element "item" .@ (attribute "id" .= value i # attribute "href" .= value h # attribute "media-type" .= value "image/jpeg" # nvs)
-      png i h = element "item" .@ (attribute "id" .= value i # attribute "href" .= value h # attribute "media-type" .= value "image/png")
       itemref i = element "itemref" .@ (attribute "idref" .= value i)
       itemref' i nvs = element "itemref" .@ (attribute "idref" .= value i # nvs)
 
