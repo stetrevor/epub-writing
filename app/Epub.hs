@@ -1,5 +1,7 @@
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE NamedFieldPuns #-}
+{-# LANGUAGE TupleSections #-}
+{-# LANGUAGE LambdaCase #-}
 module Epub where
 import System.Directory (createDirectoryIfMissing, copyFile, listDirectory, doesDirectoryExist, removeDirectoryRecursive, removeFile)
 import Codec.Archive.Zip (createArchive, addEntry, CompressionMethod (..), mkEntrySelector, packDirRecur, withArchive)
@@ -54,8 +56,8 @@ xhtmlXml x = let
 manifest :: Xml repr => [Asset] -> [XhtmlFile] -> repr Element
 manifest xs ys = element "manifest" .> foldr (#) Xml.empty (map assetXml xs <> map xhtmlXml ys)
 
-gen :: String {- output epub name -} -> [Asset] -> [XhtmlFile] -> [SpineItem] -> IO ()
-gen n as xs ys = do
+gen :: String {- output epub name -} -> [Metadata] -> [Asset] -> [XhtmlFile] -> [SpineItem] -> IO ()
+gen n md as xs ys = do
   -- Create output directory
   createDirectoryIfMissing True ".output-epub"
   removeAllFilesUnderDir ".output-epub"
@@ -63,9 +65,10 @@ gen n as xs ys = do
   -- Copy files
   mapM_ (copy "./app/assets" ".output-epub/OEBPS" . T.unpack . ahref) as
   genContainerXml
-  let ms = manifest as xs
+  let md' = metadataXml md
+      ms = manifest as xs
       sp = spine ys
-  mapM_ (uncurry genF) [("content.opf", view (opf ms sp))]
+  mapM_ (uncurry genF) [("content.opf", view (opf md' ms sp))]
   mapM_ (\x -> genF (xhref x) (xtext x)) xs
   s <- mkEntrySelector "mimetype"
   let
@@ -137,19 +140,23 @@ spiXml x
 spine :: Xml repr => [SpineItem] -> repr Element
 spine = (element "spine" .>) . Prelude.foldr (#) Xml.empty . map spiXml
 
-opf :: Xml repr => repr Element -> repr Element -> repr Element
-opf xs ys = doc $ element "package" .@ attrs [("xmlns","http://www.idpf.org/2007/opf"),("unique-identifier", "bookid-3.3.0") ,("version", "3.3") , ("prefix", "rendition: http://www.idpf.org/vocab/rendition/# ibooks: http://vocabulary.itunes.apple.com/rdf/ibooks/vocabulary-extensions-1.0/") , ("xmlns:epub", "http://www.idpf.org/2007/ops") , ("xmlns:ibooks", "http://vocabulary.itunes.apple.com/rdf/ibooks/vocabulary-extensions-1.0/")]
-    .> (md # xs # ys)
+opf :: Xml repr => repr Element -> repr Element -> repr Element -> repr Element
+opf md mf sp = doc $ element "package" .@ attrs [("xmlns","http://www.idpf.org/2007/opf"),("unique-identifier", "bookid-3.3.0") ,("version", "3.3") , ("prefix", "rendition: http://www.idpf.org/vocab/rendition/# ibooks: http://vocabulary.itunes.apple.com/rdf/ibooks/vocabulary-extensions-1.0/") , ("xmlns:epub", "http://www.idpf.org/2007/ops") , ("xmlns:ibooks", "http://vocabulary.itunes.apple.com/rdf/ibooks/vocabulary-extensions-1.0/")]
+    .> (md # mf # sp)
+
+data Metadata = Title Text | Identifier Text | Lang Text | Modified Text | Rights Text | Creator Text | Version Text | SpecifiedFonts Bool | CoverImage Text
+
+metadataXml :: Xml repr => [Metadata] -> repr Element
+metadataXml xs = element "metadata" .@ attrs [("xmlns:opf", "http://www.idpf.org/2007/opf"), ("xmlns:dc", "http://purl.org/dc/elements/1.1/")]
+        .> (foldr (#) (Xml.empty) $ map meta xs)
     where
-      md :: Xml repr => repr Element
-      md = element "metadata" .@ attrs [("xmlns:opf", "http://www.idpf.org/2007/opf"), ("xmlns:dc", "http://purl.org/dc/elements/1.1/")]
-        .> (element "dc:title" .> string "Apple Books EPUB Example v3.3"
-          # element "dc:identifier" .@ (attribute "id" .= value "bookid") .> string "0123456789"
-          # element "dc:language" .> string "en"
-          # element "meta" .@ (attribute "property" .= value "dcterms:modified") .> string "2024-05-01T01:00:00Z"
-          # element "dc:rights" .> string "This book is copyrighted by Apple Inc and must not be shared."
-          # element "dc:creator" .> string "Apple Inc."
-          # element "meta" .@ (attribute "property" .= value "ibooks:version") .> string "3.3"
-          # element "meta" .@ (attribute "property" .= value "ibooks:specified-fonts") .> string "true"
-          # element "meta" .@ (attribute "cover" .= value "cover-image")
-        )
+        meta = \case
+            Title s -> element "dc:title" .> string s
+            Identifier s -> element "dc:identifier" .@ (attribute "id" .= value "bookid") .> string s
+            Lang s -> element "dc:language" .> string s
+            Modified s -> element "meta" .@ (attribute "property" .= value "dcterms:modified") .> string s
+            Rights s -> element "dc:rights" .> string s
+            Creator s -> element "dc:creator" .> string s
+            Version s -> element "meta" .@ (attribute "property" .= value "ibooks:version") .> string s
+            SpecifiedFonts b -> element "meta" .@ (attribute "property" .= value "ibooks:specified-fonts") .> string (if b then "true" else "false")
+            CoverImage aid -> element "meta" .@ (attribute "cover" .= value aid)

@@ -3,7 +3,20 @@
 module Book.Epub where
 import Book.Xmls (balloon_dataXhtml, bibliographyXhtml, chapter1Xhtml, chapter2Xhtml, coverXhtml, endnotesXhtml, tocXhtml)
 import Xml (view)
-import Epub (Asset, XhtmlFile, audioA, xhtmlA, xhtmlA', cssA, videoA, pdfA, pngA, jpgA, fontA, SpineItem, spi, spi')
+import Epub (Asset, XhtmlFile, audioA, xhtmlA, xhtmlA', cssA, videoA, pdfA, pngA, jpgA, fontA, SpineItem, spi, spi', Metadata (..))
+
+metadata :: [Metadata]
+metadata = [
+      Title "Apple Books EPUB Example v3.3"
+    , Identifier "0123456789"
+    , Lang "en"
+    , Modified "2024-05-01T01:00:00Z"
+    , Rights "This book is copyrighted by Apple Inc and must not be shared."
+    , Creator "Apple Inc."
+    , Version "3.3"
+    , SpecifiedFonts True
+    , CoverImage "cover-image"
+    ]
 
 assets :: [Asset]
 assets = [
