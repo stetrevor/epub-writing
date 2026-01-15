@@ -54,8 +54,8 @@ opf = doc $ element "package" .@ attrs [("xmlns","http://www.idpf.org/2007/opf")
         )
       css i h = element "item" .@ (attribute "id" .= value i # attribute "href" .= value h # attribute "media-type" .= value "text/css")
       font i h = element "item" .@ (attribute "id" .= value i # attribute "href" .= value h # attribute "media-type" .= value "application/x-font-ttf")
-      xhtmlih i h = element "item" .@ (attribute "id" .= value i # attribute "href" .= value h # attribute "media-type" .= value "xhtml+xml")
-      xhtml' i h nvs = element "item" .@ (attribute "id" .= value i # attribute "href" .= value h # attribute "media-type" .= value "xhtml+xml" # nvs)
+      xhtmlih i h = element "item" .@ (attribute "id" .= value i # attribute "href" .= value h # attribute "media-type" .= value "application/xhtml+xml")
+      xhtml' i h nvs = element "item" .@ (attribute "id" .= value i # attribute "href" .= value h # attribute "media-type" .= value "application/xhtml+xml" # nvs)
       audio i h = element "item" .@ (attribute "id" .= value i # attribute "href" .= value h # attribute "media-type" .= value "audio/mp4")
       video i h = element "item" .@ (attribute "id" .= value i # attribute "href" .= value h # attribute "media-type" .= value "video/mp4")
       pdf i h = element "item" .@ (attribute "id" .= value i # attribute "href" .= value h # attribute "media-type" .= value "application/pdf")
@@ -153,7 +153,7 @@ chapter1Xhtml :: Xml repr => repr Element
 chapter1Xhtml = tpl "A Guide to the EPUB Flowing Text Format" (
     element "body" .> tc "div" "chapter" .> (
       element "h1" .> pb "p01" .> string "A Guide to the EPUB Flowing Text Format"
-      # p "This short guide was designed to serve as an example of a “flowing” style of book. It is, in essence, a book about how to make a book. A “flowing” book employs text that flows from page to page. This approach allows readers to change the text size to suit their needs. This manual contains examples of content and formatting supported by the flowing book format and guidance on how to implement these features. By unzipping this EPUB, you can look at the files that were used to build this book, and get an understanding of how it was created."
+      # p "This short guide was designed to serve as an example of a \"flowing\" style of book. It is, in essence, a book about how to make a book. A \"flowing\" book employs text that flows from page to page. This approach allows readers to change the text size to suit their needs. This manual contains examples of content and formatting supported by the flowing book format and guidance on how to implement these features. By unzipping this EPUB, you can look at the files that were used to build this book, and get an understanding of how it was created."
       # pci "quote" "font-color" "Your book can become more visually interesting simply by defining the style, color, size, and font of a single line of text."
       # tis "h3" "font-style" "Font Styles"
       # element "ul" .> (
@@ -167,7 +167,7 @@ chapter1Xhtml = tpl "A Guide to the EPUB Flowing Text Format" (
         )
       # section (
         ts "h3" "System Fonts"
-        # p "There are more than 60 font families in iOS that are available for your book to reference in the Apple Books app. These fonts are called system fonts. Here is an example of the system font “Courier New”:"
+        # p "There are more than 60 font families in iOS that are available for your book to reference in the Apple Books app. These fonts are called system fonts. Here is an example of the system font \"Courier New\":"
         # pc "system-font example ibooks-use-specified-font" "The quick brown fox jumps over the lazy dog."
       )
       # section (
@@ -181,7 +181,7 @@ chapter1Xhtml = tpl "A Guide to the EPUB Flowing Text Format" (
       # section (
         tis "h3" "soft-hyphen" "Soft Hyphens"
         # p "Soft hyphens define the logical breaking point in a long word. They are especially useful in long headings and in hyperlinks. For example:"
-        # pc "indent-block" "How can you expect to use a long word such as “super&#173;cali&#173;fragi&#173;listic&#173;expi&#173;ali&#173;docious” in a sentence without it breaking a line or leaving an unacceptable amount of space after a premature line break?"
+        # pc "indent-block" "How can you expect to use a long word such as \"super&#173;cali&#173;fragi&#173;listic&#173;expi&#173;ali&#173;docious\" in a sentence without it breaking a line or leaving an unacceptable amount of space after a premature line break?"
       )
       # section (
         tis "h3" "list" "Lists"
@@ -206,13 +206,13 @@ chapter1Xhtml = tpl "A Guide to the EPUB Flowing Text Format" (
       # pb "p03"
       # section (
         tis "h3" "pagebreak" "Page Breakes"
-        # p "Apple Books will always create a page break at the end of an XHTML document. If a page break is needed within a document, use the CSS page break property. Apple Books supports “page-break-before” and “page-break-after”."
+        # p "Apple Books will always create a page break at the end of an XHTML document. If a page break is needed within a document, use the CSS page break property. Apple Books supports \"page-break-before\" and \"page-break-after\"."
         # pc "pagebreak" "A page break will occur after this sentence."
       )
       # tc "section" "heading-with-text styled" .> (
         tis "h3" "styling" "Styling"
         # p "Add styling to your book content by adding CSS in your document.  There are many types of styling that can be applied to the content in a book utilizing CSS styling rules.  For example, the first line of this paragraph is styled to be bold without calling out the line separately in the content."
-        # pi' "indented" (string "It is possible to have a section of text indented when you want to call out something unique in the content.  This particular paragraph has an " # tcs "span" "italic" "‘indented’" # string " class defined, and within the flowing.css additional margins are specified in the " # tcs "span" "italic" "‘.chapter p.indented’" # string " selector." )
+        # pi' "indented" (string "It is possible to have a section of text indented when you want to call out something unique in the content.  This particular paragraph has an " # tcs "span" "italic" "'indented'" # string " class defined, and within the flowing.css additional margins are specified in the " # tcs "span" "italic" "'.chapter p.indented'" # string " selector." )
         )
       # pb "p04"
       # section (
@@ -276,7 +276,7 @@ chapter2Xhtml = tpl "Flowing Example" (element "body" .> tc "div" "chapter" .> (
       # string " The above image is sized by applying a left and right margin to the containing figure. Sizing using relative units like percentage will ensure that the layout is flexible for different page sizes on different devices."
     )
     # section (
-        tis "h3" "audio" "Images"
+        tis "h3" "audio" "Audio"
         # p "Embed audio using the HTML audio element. The width of the audio element should be defined in relative units. Listen to the sound that a hot air balloon makes."
         # tnvs "audio" [("src", "audio/Hot_Air_Audio.m4a"), ("controls", "controls")]
       )
@@ -301,7 +301,7 @@ chapter2Xhtml = tpl "Flowing Example" (element "body" .> tc "div" "chapter" .> (
       )
       # section (
         ts "h3" "Large Tables"
-        # p "Apple Books will resize large tables to fit the width of the page. The reader can tap the table to open it into a view where they can zoom in on the table’s cells."
+        # p "Apple Books will resize large tables to fit the width of the page. The reader can tap the table to open it into a view where they can zoom in on the table's cells."
         # tnvs "table" [("id", "table"), ("alt", "This is a chart showing the relative contribution of six items to the combined mass of a balloon. From highest to lowest, these consist of: hot air (79%), 5 passengers (10%), fuel tanks (5%), envelope (3%), basket (2%), and double burner (1%).")] .> (
           element "thread" .> tr (
             th "Component"
@@ -380,7 +380,7 @@ bibliographyXhtml = tpl "Flowing Example" (
     ti "a" "p10"
     # ts "h1" "Bibliography"
     # p' (element "span" .> (string "Phasellus, Rutrum. " # tc "span" "italic" .> ts "span" "Convallis Laoreet., 1962–1972." # string " New York: Publisher, 1989."))
-    # p' (element "span" .> (string "Pellentesque, Habitant. “Vestibulum Ornare Lectus ac Tortor.” " # tc "span" "italic" .> ts "span" "Mauris Tortor Metus" # string " 20 (June 1967)."))
+    # p' (element "span" .> (string "Pellentesque, Habitant. " # q "Vestibulum Ornare Lectus ac Tortor." # tc "span" "italic" .> ts "span" "Mauris Tortor Metus" # string " 20 (June 1967)."))
   )
   )
 
@@ -388,7 +388,7 @@ balloon_dataXhtml :: Xml repr => repr Element
 balloon_dataXhtml = tpl "Flowing Example" (
   element "body" .> tc "div" "chapter" .> (
     tnvs "img" [("class", "leftImage"), ("src", "images/balloon_data.png"), ("alt", "Hot air balloon mass breakdown image")]
-    # p "Despite its seeming simplicity, a traditional hot air balloon consists of numerous distinct components that work together in perfect harmony to keep it aloft and under control. The vast majority of a balloon’s volume is, indeed, hot air. That buoyancy counterbalances the weight of the passengers, here by a roughly eight-to-one ratio — the maximum of five people equaling ten percent of the overall weight. The basket that holds them amounts to the equivalent of one additional passenger. Half the weight of the passengers combined is required for the requisite fuel. The air is heated by a double burner, the smallest of all the components. And finally, there is the envelope itself. \"envelope\" being the term for the fabric that contains the hot air."
+    # p "Despite its seeming simplicity, a traditional hot air balloon consists of numerous distinct components that work together in perfect harmony to keep it aloft and under control. The vast majority of a balloon's volume is, indeed, hot air. That buoyancy counterbalances the weight of the passengers, here by a roughly eight-to-one ratio — the maximum of five people equaling ten percent of the overall weight. The basket that holds them amounts to the equivalent of one additional passenger. Half the weight of the passengers combined is required for the requisite fuel. The air is heated by a double burner, the smallest of all the components. And finally, there is the envelope itself. \"envelope\" being the term for the fabric that contains the hot air."
   )
   )
 
@@ -453,6 +453,9 @@ tci n c i = element n .@ attrs [("class", c), ("id", i)]
 
 attrs :: Xml repr => [(Text {- attribute -}, Text {- value -})] -> repr Attribution
 attrs = foldr (#) empty . map (\(a, v) -> attribute a .= value v)
+
+q :: Xml repr => Text -> repr Element
+q s = element "q" .> string s
 
 p :: Xml repr => Text -> repr Element
 p s = element "p" .> string s
