@@ -3,7 +3,7 @@
 module Book.Epub where
 import Book.Xmls (balloon_dataXhtml, bibliographyXhtml, chapter1Xhtml, chapter2Xhtml, coverXhtml, endnotesXhtml, tocXhtml)
 import Xml (view)
-import Epub (Asset, XhtmlFile, audioA, xhtmlA, xhtmlA', cssA, videoA, pdfA, pngA, jpgA, fontA)
+import Epub (Asset, XhtmlFile, audioA, xhtmlA, xhtmlA', cssA, videoA, pdfA, pngA, jpgA, fontA, SpineItem, spi, spi')
 
 assets :: [Asset]
 assets = [
@@ -31,4 +31,13 @@ xhtmls = [
     , xhtmlA "cover" "cover.xhtml" $ view coverXhtml
     , xhtmlA "end" "endnotes.xhtml" $ view endnotesXhtml
     , xhtmlA' "toc" "toc.xhtml" "nav" $ view tocXhtml
+    ]
+
+sps :: [SpineItem]
+sps = [spi "cover" 
+    , spi "chapter1"
+    , spi "chapter2"
+    , spi' "end"
+    , spi "bib"
+    , spi' "chart"
     ]

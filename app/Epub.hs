@@ -51,8 +51,11 @@ xhtmlXml x = let
         Just v -> [("properties", v)]
     in element "item" .@ attrs ([("id", xid x), ("href", xhref x), ("media-type", "application/xhtml+xml")] ++ p)
 
-gen :: String {- output epub name -} -> [Asset] -> [XhtmlFile] -> IO ()
-gen n as xs = do
+manifest :: Xml repr => [Asset] -> [XhtmlFile] -> repr Element
+manifest xs ys = element "manifest" .> foldr (#) Xml.empty (map assetXml xs <> map xhtmlXml ys)
+
+gen :: String {- output epub name -} -> [Asset] -> [XhtmlFile] -> [SpineItem] -> IO ()
+gen n as xs ys = do
   -- Create output directory
   createDirectoryIfMissing True ".output-epub"
   removeAllFilesUnderDir ".output-epub"
@@ -60,7 +63,9 @@ gen n as xs = do
   -- Copy files
   mapM_ (copy "./app/assets" ".output-epub/OEBPS" . T.unpack . ahref) as
   genContainerXml
-  mapM_ (uncurry genF) [("content.opf", view (opf (foldr (#) Xml.empty (map assetXml as <> map xhtmlXml xs))))]
+  let ms = manifest as xs
+      sp = spine ys
+  mapM_ (uncurry genF) [("content.opf", view (opf ms sp))]
   mapM_ (\x -> genF (xhref x) (xtext x)) xs
   s <- mkEntrySelector "mimetype"
   let
@@ -116,12 +121,27 @@ createFileWithDirs filePath content = do
 containerXml :: Xml repr => repr Element
 containerXml = doc $ element "container" .@ (attribute "version" .= value "1.0" # attribute "xmlns" .= value "urn:oasis:names:tc:opendocument:xmlns:container") .> element "rootfiles" .> element "rootfile" .@ (attribute "full-path" .= value "OEBPS/content.opf" # attribute "media-type" .= value "application/oebps-package+xml")
 
+data SpineItem = SpineItem { sid :: Text, linear :: Bool }
 
-opf :: Xml repr => repr Element -> repr Element
-opf xs = doc $ element "package" .@ attrs [("xmlns","http://www.idpf.org/2007/opf"),("unique-identifier", "bookid-3.3.0") ,("version", "3.3") , ("prefix", "rendition: http://www.idpf.org/vocab/rendition/# ibooks: http://vocabulary.itunes.apple.com/rdf/ibooks/vocabulary-extensions-1.0/") , ("xmlns:epub", "http://www.idpf.org/2007/ops") , ("xmlns:ibooks", "http://vocabulary.itunes.apple.com/rdf/ibooks/vocabulary-extensions-1.0/")]
-    .> (md # mf xs # sp)
+spi :: Text -> SpineItem
+spi sid = SpineItem { sid, linear = True }
+
+spi' :: Text -> SpineItem
+spi' sid = SpineItem { sid, linear = False }
+
+spiXml :: Xml repr => SpineItem -> repr Element
+spiXml x
+    | linear x = element "itemref" .@ (attribute "idref" .= value (sid x))
+    | otherwise = element "itemref" .@ (attribute "idref" .= value (sid x) # attribute "linear" .= value "no")
+
+spine :: Xml repr => [SpineItem] -> repr Element
+spine = (element "spine" .>) . Prelude.foldr (#) Xml.empty . map spiXml
+
+opf :: Xml repr => repr Element -> repr Element -> repr Element
+opf xs ys = doc $ element "package" .@ attrs [("xmlns","http://www.idpf.org/2007/opf"),("unique-identifier", "bookid-3.3.0") ,("version", "3.3") , ("prefix", "rendition: http://www.idpf.org/vocab/rendition/# ibooks: http://vocabulary.itunes.apple.com/rdf/ibooks/vocabulary-extensions-1.0/") , ("xmlns:epub", "http://www.idpf.org/2007/ops") , ("xmlns:ibooks", "http://vocabulary.itunes.apple.com/rdf/ibooks/vocabulary-extensions-1.0/")]
+    .> (md # xs # ys)
     where
-      md, sp :: Xml repr => repr Element
+      md :: Xml repr => repr Element
       md = element "metadata" .@ attrs [("xmlns:opf", "http://www.idpf.org/2007/opf"), ("xmlns:dc", "http://purl.org/dc/elements/1.1/")]
         .> (element "dc:title" .> string "Apple Books EPUB Example v3.3"
           # element "dc:identifier" .@ (attribute "id" .= value "bookid") .> string "0123456789"
@@ -133,14 +153,3 @@ opf xs = doc $ element "package" .@ attrs [("xmlns","http://www.idpf.org/2007/op
           # element "meta" .@ (attribute "property" .= value "ibooks:specified-fonts") .> string "true"
           # element "meta" .@ (attribute "cover" .= value "cover-image")
         )
-      mf items = element "manifest" .> items
-      sp = element "spine" .> (
-        itemref "cover"
-        # itemref "chapter1"
-        # itemref "chapter2"
-        # itemref' "end" (attribute "linear" .= value "no")
-        # itemref "bib"
-        # itemref' "chart" (attribute "linear" .= value "no")
-        )
-      itemref i = element "itemref" .@ (attribute "idref" .= value i)
-      itemref' i nvs = element "itemref" .@ (attribute "idref" .= value i # nvs)
