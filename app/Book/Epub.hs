@@ -28,8 +28,8 @@ assets = [
     , "css/flowing.css"
     ]
 
-gen :: IO ()
-gen = do
+gen :: String {- output epub name -} -> IO ()
+gen n = do
   -- Create output directory
   createDirectoryIfMissing True ".output-epub"
   removeAllFilesUnderDir ".output-epub"
@@ -47,8 +47,11 @@ gen = do
     , ("toc.xhtml", view tocXhtml)
     ]
   s <- mkEntrySelector "mimetype"
-  createArchive ".output-epub/output.epub" (addEntry Store "application/epub+zip" s)
-  withArchive ".output-epub/output.epub" (packDirRecur Deflate mkEntrySelector ".output-epub")
+  let
+    p :: String
+    p = ".output-epub" </> (n <> ".epub")
+  createArchive p (addEntry Store "application/epub+zip" s)
+  withArchive p (packDirRecur Deflate mkEntrySelector ".output-epub")
 
 genF :: String -> Text -> IO ()
 genF h c = createFileWithDirs (".output-epub/OEBPS" </> h) c
