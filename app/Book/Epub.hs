@@ -56,6 +56,32 @@ pngA aid ahref = Asset { aid, ahref, amt = "image/png" }
 assetXml :: Xml repr => Asset -> repr Element
 assetXml x = element "item" .@ attrs [("id", aid x), ("href", ahref x), ("media-type", amt x)]
 
+data XhtmlFile = XhtmlFile { xid :: Text, xhref :: Text, xp :: Maybe Text, xtext :: Text }
+
+xhtmlA :: Text -> Text -> Text -> XhtmlFile
+xhtmlA xid xhref xtext = XhtmlFile { xid, xhref, xtext, xp = Nothing }
+
+xhtmlA' :: Text -> Text -> Text -> Text -> XhtmlFile
+xhtmlA' xid xhref xp xtext = XhtmlFile { xid, xhref, xtext, xp = Just xp }
+
+xhtmlXml :: Xml repr => XhtmlFile -> repr Element
+xhtmlXml x = let
+    p = case xp x of
+        Nothing -> []
+        Just v -> [("properties", v)]
+    in element "item" .@ attrs ([("id", xid x), ("href", xhref x), ("media-type", "application/xhtml+xml")] ++ p)
+
+xhtmls :: [XhtmlFile]
+xhtmls = [
+    xhtmlA "chart" "balloon_data.xhtml" $ view balloon_dataXhtml
+    , xhtmlA "bib" "bibliography.xhtml" $ view bibliographyXhtml
+    , xhtmlA' "chapter1" "chapter1.xhtml" "svg" $ view chapter1Xhtml
+    , xhtmlA "chapter2" "chapter2.xhtml" $ view chapter2Xhtml
+    , xhtmlA "cover" "cover.xhtml" $ view coverXhtml
+    , xhtmlA "end" "endnotes.xhtml" $ view endnotesXhtml
+    , xhtmlA' "toc" "toc.xhtml" "nav" $ view tocXhtml
+    ]
+
 gen :: String {- output epub name -} -> [Asset] -> IO ()
 gen n xs = do
   -- Create output directory
@@ -65,15 +91,8 @@ gen n xs = do
   -- Copy files
   mapM_ (copy "./app/assets" ".output-epub/OEBPS" . T.unpack . ahref) assets
   genContainerXml
-  mapM_ (uncurry genF) [("content.opf", view (opf (foldr (#) Xml.empty (map assetXml xs))))
-    , ("balloon_data.xhtml", view balloon_dataXhtml)
-    , ("bibliography.xhtml", view bibliographyXhtml)
-    , ("chapter1.xhtml", view chapter1Xhtml)
-    , ("chapter2.xhtml", view chapter2Xhtml)
-    , ("cover.xhtml", view coverXhtml)
-    , ("endnotes.xhtml", view endnotesXhtml)
-    , ("toc.xhtml", view tocXhtml)
-    ]
+  mapM_ (uncurry genF) [("content.opf", view (opf (foldr (#) Xml.empty (map assetXml xs <> map xhtmlXml xhtmls))))]
+  mapM_ (\x -> genF (xhref x) (xtext x)) xhtmls
   s <- mkEntrySelector "mimetype"
   let
     p :: String
@@ -81,8 +100,8 @@ gen n xs = do
   createArchive p (addEntry Store "application/epub+zip" s)
   withArchive p (packDirRecur Deflate mkEntrySelector ".output-epub")
 
-genF :: String -> Text -> IO ()
-genF h c = createFileWithDirs (".output-epub/OEBPS" </> h) c
+genF :: Text -> Text -> IO ()
+genF h c = createFileWithDirs (".output-epub/OEBPS" </> T.unpack h) c
 
 copy :: String {- source dir -} -> String {- destination dir -} -> String {- source path -} -> IO ()
 copy sd dd s = copyFileCreateDir (sd ++ "/" ++ s) (dd ++ "/" ++ s)
