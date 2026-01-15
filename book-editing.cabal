@@ -65,6 +65,7 @@ executable book-editing
   other-modules:
     Book.Epub
     Book.Xmls
+    Epub
     Xml
 
   -- LANGUAGE extensions used by modules in this package.

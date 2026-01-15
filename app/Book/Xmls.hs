@@ -4,48 +4,6 @@ import Xml
 import Prelude hiding (pi, head)
 import Data.Text (Text)
 
-containerXml :: Xml repr => repr Element
-containerXml = doc $ element "container" .@ (attribute "version" .= value "1.0" # attribute "xmlns" .= value "urn:oasis:names:tc:opendocument:xmlns:container") .> element "rootfiles" .> element "rootfile" .@ (attribute "full-path" .= value "OEBPS/content.opf" # attribute "media-type" .= value "application/oebps-package+xml")
-
-opf :: Xml repr => repr Element -> repr Element
-opf xs = doc $ element "package" .@ attrs [("xmlns","http://www.idpf.org/2007/opf"),("unique-identifier", "bookid-3.3.0") ,("version", "3.3") , ("prefix", "rendition: http://www.idpf.org/vocab/rendition/# ibooks: http://vocabulary.itunes.apple.com/rdf/ibooks/vocabulary-extensions-1.0/") , ("xmlns:epub", "http://www.idpf.org/2007/ops") , ("xmlns:ibooks", "http://vocabulary.itunes.apple.com/rdf/ibooks/vocabulary-extensions-1.0/")]
-    .> (md # mf xs # sp)
-    where
-      md, sp :: Xml repr => repr Element
-      md = element "metadata" .@ attrs [("xmlns:opf", "http://www.idpf.org/2007/opf"), ("xmlns:dc", "http://purl.org/dc/elements/1.1/")]
-        .> (element "dc:title" .> string "Apple Books EPUB Example v3.3"
-          # element "dc:identifier" .@ (attribute "id" .= value "bookid") .> string "0123456789"
-          # element "dc:language" .> string "en"
-          # element "meta" .@ (attribute "property" .= value "dcterms:modified") .> string "2024-05-01T01:00:00Z"
-          # element "dc:rights" .> string "This book is copyrighted by Apple Inc and must not be shared."
-          # element "dc:creator" .> string "Apple Inc."
-          # element "meta" .@ (attribute "property" .= value "ibooks:version") .> string "3.3"
-          # element "meta" .@ (attribute "property" .= value "ibooks:specified-fonts") .> string "true"
-          # element "meta" .@ (attribute "cover" .= value "cover-image")
-        )
-      mf items = element "manifest" .> (
-        xhtml' "toc" "toc.xhtml" (attribute "properties" .= value "nav")
-        # xhtmlih "cover" "cover.xhtml"
-        # xhtml' "chapter1" "chapter1.xhtml" (attribute "properties" .= value "svg")
-        # xhtmlih "chapter2" "chapter2.xhtml"
-        # xhtmlih "end" "endnotes.xhtml"
-        # xhtmlih "bib" "bibliography.xhtml"
-        # xhtmlih "chart" "balloon_data.xhtml"
-        # items
-        )
-      sp = element "spine" .> (
-        itemref "cover"
-        # itemref "chapter1"
-        # itemref "chapter2"
-        # itemref' "end" (attribute "linear" .= value "no")
-        # itemref "bib"
-        # itemref' "chart" (attribute "linear" .= value "no")
-        )
-      xhtmlih i h = element "item" .@ (attribute "id" .= value i # attribute "href" .= value h # attribute "media-type" .= value "application/xhtml+xml")
-      xhtml' i h nvs = element "item" .@ (attribute "id" .= value i # attribute "href" .= value h # attribute "media-type" .= value "application/xhtml+xml" # nvs)
-      itemref i = element "itemref" .@ (attribute "idref" .= value i)
-      itemref' i nvs = element "itemref" .@ (attribute "idref" .= value i # nvs)
-
 tocXhtml :: Xml repr => repr Element
 tocXhtml = doc $ html .> (head "Flowing Example" # b)
   where
@@ -431,9 +389,6 @@ tc n c = element n .@ attrs [("class", c)]
 
 tci :: Xml repr => Text -> Text -> Text -> repr Element
 tci n c i = element n .@ attrs [("class", c), ("id", i)]
-
-attrs :: Xml repr => [(Text {- attribute -}, Text {- value -})] -> repr Attribution
-attrs = foldr (#) empty . map (\(a, v) -> attribute a .= value v)
 
 q :: Xml repr => Text -> repr Element
 q s = element "q" .> string s

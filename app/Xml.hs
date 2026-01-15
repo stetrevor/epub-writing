@@ -74,3 +74,6 @@ consumeXml :: (Xml repr, Xml repr') => (repr a1, repr' a1) -> (repr a1 -> a2) ->
 consumeXml e f g = (f e1, g e2)
   where
     (e1, e2) = duplicateXml e
+
+attrs :: Xml repr => [(Text {- attribute -}, Text {- value -})] -> repr Attribution
+attrs = Prelude.foldr (#) Xml.empty . Prelude.map (\(a, v) -> attribute a .= value v)
