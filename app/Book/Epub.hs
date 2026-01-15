@@ -2,6 +2,7 @@
 {-# LANGUAGE NamedFieldPuns #-}
 module Book.Epub where
 import Book.Xmls (balloon_dataXhtml, bibliographyXhtml, chapter1Xhtml, chapter2Xhtml, coverXhtml, endnotesXhtml, tocXhtml)
+import Book.Journal_2026_01_07 (journal_2026_01_07)
 import Xml (view)
 import Epub (Asset, XhtmlFile, audioA, xhtmlA, xhtmlA', cssA, videoA, pdfA, pngA, jpgA, fontA, SpineItem, spi, spi', Metadata (..))
 
@@ -39,6 +40,7 @@ xhtmls :: [XhtmlFile]
 xhtmls = [
     xhtmlA "chart" "balloon_data.xhtml" $ view balloon_dataXhtml
     , xhtmlA "bib" "bibliography.xhtml" $ view bibliographyXhtml
+    , xhtmlA "2026_01_07" "2026_01_07.xhtml" $ view journal_2026_01_07
     , xhtmlA' "chapter1" "chapter1.xhtml" "svg" $ view chapter1Xhtml
     , xhtmlA "chapter2" "chapter2.xhtml" $ view chapter2Xhtml
     , xhtmlA "cover" "cover.xhtml" $ view coverXhtml
@@ -50,6 +52,7 @@ sps :: [SpineItem]
 sps = [spi "cover" 
     , spi "chapter1"
     , spi "chapter2"
+    , spi "2026_01_07"
     , spi' "end"
     , spi "bib"
     , spi' "chart"

@@ -42,6 +42,13 @@ tocXhtml = doc $ html .> (head "Flowing Example" # b)
           # liach2 "non-linear" "Non-linear Document"
           # liach2 "table" "Table"
         ))
+        # lia' "2026_01_07.xhtml" "2026/01/07" (element "ol" .> (
+            liach3 "m1" "The Decision to Go to Law School"
+          # liach3 "m2" "The Decision to Get Degrees for Steven and I"
+          # liach3 "m3" "Ah, The Decision to Study Finance Formally"
+          # liach3 "m4" "The Decision for Me to Go Back to School"
+          # liach3 "m5" "From MBA to Law School"
+          ))
         # lia "bibliography.xhtml" "Bibliography"
       )
     nav2 = nav "landmarks" .> (
@@ -76,6 +83,7 @@ tocXhtml = doc $ html .> (head "Flowing Example" # b)
       )
     liach1 hr s = element "li" .> element "a" .@ (attribute "href" .= value ("chapter1.xhtml#" <> hr)) .> string s
     liach2 hr s = element "li" .> element "a" .@ (attribute "href" .= value ("chapter2.xhtml#" <> hr)) .> string s
+    liach3 hr s = element "li" .> element "a" .@ (attribute "href" .= value ("2026_01_07.xhtml#" <> hr)) .> string s
 
 coverXhtml :: Xml repr => repr Element
 coverXhtml = tpl "Flowing example" (
