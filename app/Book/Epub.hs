@@ -82,17 +82,17 @@ xhtmls = [
     , xhtmlA' "toc" "toc.xhtml" "nav" $ view tocXhtml
     ]
 
-gen :: String {- output epub name -} -> [Asset] -> IO ()
-gen n xs = do
+gen :: String {- output epub name -} -> [Asset] -> [XhtmlFile] -> IO ()
+gen n as xs = do
   -- Create output directory
   createDirectoryIfMissing True ".output-epub"
   removeAllFilesUnderDir ".output-epub"
 
   -- Copy files
-  mapM_ (copy "./app/assets" ".output-epub/OEBPS" . T.unpack . ahref) assets
+  mapM_ (copy "./app/assets" ".output-epub/OEBPS" . T.unpack . ahref) as
   genContainerXml
-  mapM_ (uncurry genF) [("content.opf", view (opf (foldr (#) Xml.empty (map assetXml xs <> map xhtmlXml xhtmls))))]
-  mapM_ (\x -> genF (xhref x) (xtext x)) xhtmls
+  mapM_ (uncurry genF) [("content.opf", view (opf (foldr (#) Xml.empty (map assetXml as <> map xhtmlXml xs))))]
+  mapM_ (\x -> genF (xhref x) (xtext x)) xs
   s <- mkEntrySelector "mimetype"
   let
     p :: String
