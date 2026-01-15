@@ -153,7 +153,7 @@ chapter1Xhtml :: Xml repr => repr Element
 chapter1Xhtml = tpl "A Guide to the EPUB Flowing Text Format" (
     element "body" .> tc "div" "chapter" .> (
       element "h1" .> pb "p01" .> string "A Guide to the EPUB Flowing Text Format"
-      # p "This short guide was designed to serve as an example of a \"flowing\" style of book. It is, in essence, a book about how to make a book. A \"flowing\" book employs text that flows from page to page. This approach allows readers to change the text size to suit their needs. This manual contains examples of content and formatting supported by the flowing book format and guidance on how to implement these features. By unzipping this EPUB, you can look at the files that were used to build this book, and get an understanding of how it was created."
+      # p "This short guide was designed to serve as an example of a" # q "flowing" # string "style of book. It is, in essence, a book about how to make a book. A" # q "flowing" # string "book employs text that flows from page to page. This approach allows readers to change the text size to suit their needs. This manual contains examples of content and formatting supported by the flowing book format and guidance on how to implement these features. By unzipping this EPUB, you can look at the files that were used to build this book, and get an understanding of how it was created."
       # pci "quote" "font-color" "Your book can become more visually interesting simply by defining the style, color, size, and font of a single line of text."
       # tis "h3" "font-style" "Font Styles"
       # element "ul" .> (
@@ -181,7 +181,7 @@ chapter1Xhtml = tpl "A Guide to the EPUB Flowing Text Format" (
       # section (
         tis "h3" "soft-hyphen" "Soft Hyphens"
         # p "Soft hyphens define the logical breaking point in a long word. They are especially useful in long headings and in hyperlinks. For example:"
-        # pc "indent-block" "How can you expect to use a long word such as \"super&#173;cali&#173;fragi&#173;listic&#173;expi&#173;ali&#173;docious\" in a sentence without it breaking a line or leaving an unacceptable amount of space after a premature line break?"
+        # pc "indent-block" "How can you expect to use a long word such as " # q "super&#173;cali&#173;fragi&#173;listic&#173;expi&#173;ali&#173;docious" # string " in a sentence without it breaking a line or leaving an unacceptable amount of space after a premature line break?"
       )
       # section (
         tis "h3" "list" "Lists"
@@ -206,7 +206,7 @@ chapter1Xhtml = tpl "A Guide to the EPUB Flowing Text Format" (
       # pb "p03"
       # section (
         tis "h3" "pagebreak" "Page Breakes"
-        # p "Apple Books will always create a page break at the end of an XHTML document. If a page break is needed within a document, use the CSS page break property. Apple Books supports \"page-break-before\" and \"page-break-after\"."
+        # p "Apple Books will always create a page break at the end of an XHTML document. If a page break is needed within a document, use the CSS page break property. Apple Books supports" # q "page-break-before" # string "and \"page-break-after\"."
         # pc "pagebreak" "A page break will occur after this sentence."
       )
       # tc "section" "heading-with-text styled" .> (
@@ -388,7 +388,7 @@ balloon_dataXhtml :: Xml repr => repr Element
 balloon_dataXhtml = tpl "Flowing Example" (
   element "body" .> tc "div" "chapter" .> (
     tnvs "img" [("class", "leftImage"), ("src", "images/balloon_data.png"), ("alt", "Hot air balloon mass breakdown image")]
-    # p "Despite its seeming simplicity, a traditional hot air balloon consists of numerous distinct components that work together in perfect harmony to keep it aloft and under control. The vast majority of a balloon's volume is, indeed, hot air. That buoyancy counterbalances the weight of the passengers, here by a roughly eight-to-one ratio — the maximum of five people equaling ten percent of the overall weight. The basket that holds them amounts to the equivalent of one additional passenger. Half the weight of the passengers combined is required for the requisite fuel. The air is heated by a double burner, the smallest of all the components. And finally, there is the envelope itself. \"envelope\" being the term for the fabric that contains the hot air."
+    # p "Despite its seeming simplicity, a traditional hot air balloon consists of numerous distinct components that work together in perfect harmony to keep it aloft and under control. The vast majority of a balloon's volume is, indeed, hot air. That buoyancy counterbalances the weight of the passengers, here by a roughly eight-to-one ratio — the maximum of five people equaling ten percent of the overall weight. The basket that holds them amounts to the equivalent of one additional passenger. Half the weight of the passengers combined is required for the requisite fuel. The air is heated by a double burner, the smallest of all the components. And finally, there is the envelope itself." # q "envelope" # string "being the term for the fabric that contains the hot air."
   )
   )
 
