@@ -64,21 +64,8 @@ executable book-editing
   -- Modules included in this executable, other than Main.
   other-modules:
     Book.Epub
-    Book.Files
-    Book.Styles
     Book.Xmls
-    Epub
-    File
-    Interpreters
-    Style
     Xml
-
-  -- Doc
-  -- DryRun
-  -- Journal_2026_01_07
-  -- Run
-  -- Styles
-  -- Toc
 
   -- LANGUAGE extensions used by modules in this package.
   -- other-extensions:
