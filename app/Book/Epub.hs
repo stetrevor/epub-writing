@@ -4,7 +4,9 @@ module Book.Epub where
 import Book.Xmls (balloon_dataXhtml, bibliographyXhtml, chapter1Xhtml, chapter2Xhtml, coverXhtml, endnotesXhtml, tocXhtml)
 import Book.Journal_2026_01_07 (journal_2026_01_07)
 import Xml (view)
-import Epub (Asset, XhtmlFile, audioA, xhtmlA, xhtmlA', cssA, videoA, pdfA, pngA, jpgA, fontA, SpineItem, spi, spi', Metadata (..))
+import Epub (Asset, XhtmlFile, audioA, xhtmlA, xhtmlA', cssA, videoA, pdfA, pngA, jpgA, fontA, SpineItem, spi, spi', Metadata (..), Output(..))
+
+output = Output { odir = ".output-epub", oname = "demo", oassets = "./app/assets" }
 
 metadata :: [Metadata]
 metadata = [

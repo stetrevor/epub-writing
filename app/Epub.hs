@@ -12,14 +12,21 @@ import Data.Text (Text)
 import qualified Data.Text as T
 import Data.Text.IO as T ( writeFile )
 
-genEpub :: String {- output epub name -} -> [Metadata] -> [Asset] -> [XhtmlFile] -> [SpineItem] -> IO ()
-genEpub n md as xs ys = do
+data Output = Output { odir :: String, oname :: String, oassets :: String }
+
+genEpub :: Output -> [Metadata] -> [Asset] -> [XhtmlFile] -> [SpineItem] -> IO ()
+genEpub o md as xs ys = do
+  genEpub' o md as xs ys
+  zipF o
+
+genEpub' :: Output -> [Metadata] -> [Asset] -> [XhtmlFile] -> [SpineItem] -> IO ()
+genEpub' o md as xs ys = do
   -- Create output directory
-  createDirectoryIfMissing True ".output-epub"
-  removeAllFilesUnderDir ".output-epub"
+  createDirectoryIfMissing True (odir o)
+  removeAllFilesUnderDir (odir o)
 
   -- Copy asset files
-  mapM_ (copy "./app/assets" ".output-epub/OEBPS" . T.unpack . ahref) as
+  mapM_ (copy (oassets o) (odir o </> "OEBPS") . T.unpack . ahref) as
   -- Generate container.xml
   genContainerXml
   -- Generate content.opf
@@ -29,31 +36,16 @@ genEpub n md as xs ys = do
   genF "content.opf" (view (opf md' ms sp))
   -- Generate xhtml files
   mapM_ (\x -> genF (xhref x) (xtext x)) xs
+
+zipF :: Output -> IO ()
+zipF o = do
   -- mimetype has to be the first entry of the zip file.
   s <- mkEntrySelector "mimetype"
   let
     p :: String
-    p = ".output-epub" </> (n <> ".epub")
+    p = oname o <> ".epub"
   createArchive p (addEntry Store "application/epub+zip" s)
   withArchive p (packDirRecur Deflate mkEntrySelector ".output-epub")
-
-genEpub' :: [Metadata] -> [Asset] -> [XhtmlFile] -> [SpineItem] -> IO ()
-genEpub' md as xs ys = do
-  -- Create output directory
-  createDirectoryIfMissing True ".output-epub"
-  removeAllFilesUnderDir ".output-epub"
-
-  -- Copy asset files
-  mapM_ (copy "./app/assets" ".output-epub/OEBPS" . T.unpack . ahref) as
-  -- Generate container.xml
-  genContainerXml
-  -- Generate content.opf
-  let md' = metadataXml md
-      ms = manifest as xs
-      sp = spine ys
-  genF "content.opf" (view (opf md' ms sp))
-  -- Generate xhtml files
-  mapM_ (\x -> genF (xhref x) (xtext x)) xs
 
 data Metadata = Title Text | Identifier Text | Lang Text | Modified Text | Rights Text | Creator Text | Version Text | SpecifiedFonts Bool | CoverImage Text
 

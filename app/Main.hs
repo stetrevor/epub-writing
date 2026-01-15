@@ -1,6 +1,6 @@
 module Main where
 import Epub (genEpub)
-import Book.Epub (metadata, sps, assets, xhtmls)
+import Book.Epub (output, metadata, sps, assets, xhtmls)
 
 main :: IO ()
-main = genEpub "demo" metadata assets xhtmls sps
+main = genEpub output metadata assets xhtmls sps
