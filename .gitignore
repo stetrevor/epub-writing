@@ -30,3 +30,4 @@ epubcheck-5.3.0/
 *.epub
 Journal/
 .vscode
+.output-epub/

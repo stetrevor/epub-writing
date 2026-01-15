@@ -1,0 +1,350 @@
+@font-face {
+	font-family: "DrukWide";
+	font-style: normal;
+	font-weight: normal;
+	src: url(../fonts/DrukWide-Medium.ttf);
+}
+
+/* If you define fonts in the CSS, you must also set the "specified-fonts" layout metadata in metadata element of */
+/* the package document (.opf file). Set the option '<meta property="ibooks:specified-fonts">true</meta>' */
+/* to ensure the reader honors both specified system fonts and embedded fonts when 'Original' font is selected in */
+/* the Apple Books UI */
+
+body {
+	/* For all elements that do not explicitly set their font, utilize a serif based font. */
+	/* Be sure to add the specified-fonts meta tag in package document (.opf file), or this will not take effect. */
+	font-family: ui-serif, serif;
+}
+
+h1,
+h2,
+h3 {
+	font-weight: normal;
+}
+
+h1 {
+	color: #000000;
+	text-align: left;
+	font-size: 300.0%;
+	font-weight: 600;
+	margin-top: 8.0%;
+	margin-bottom: 8.0%;
+	hyphens: none;
+}
+
+p {
+	text-align: left;
+	font-size: 1em;
+	line-height: 1.3em;
+}
+
+.heading-with-text {
+	break-inside: avoid;
+}
+
+a {
+	color: #154DF9;
+	text-decoration: none;
+}
+
+audio {
+	margin: 1.5em auto;
+	width: 70%;
+	display: block;
+}
+
+video {
+	display: block;
+	margin: 1.5em auto;
+	width: 80%;
+	height: auto !important;
+}
+
+aside {
+	display: inline;
+}
+
+.pagebreak {
+	page-break-after: always;
+}
+
+
+/* cover page */
+.coverpage {
+	/* background-color: #154DF9;*/
+	background-image: linear-gradient(0deg, #0125FC, #0125FC);
+	height: 100vh;
+	display: flex;
+	flex-direction: column;
+	justify-content: start;
+	margin: 0;
+}
+
+.coverpage h1 {
+	color: transparent;
+	font-variation-settings: "GRAD" 0, "opsz" 80;
+	background-color: #76C0F9;
+	background-clip: text;
+	text-align: left;
+	font-size: 20vh;
+	line-height: 0%;
+	padding-left: 12%;
+	padding-right: 10%;
+	margin-top: 0%;
+	margin-bottom: 0%;
+}
+
+.coverpage h2 {
+	color: transparent;
+	background-color: #76C0F9;
+	background-clip: text;
+	font-size: 4.2vh;
+	padding-left: 12%;
+	padding-right: 12%;
+	margin-top: 0;
+	margin-bottom: 0;
+}
+
+.titleContainer {
+	margin-top: 20%;
+	background-image: linear-gradient(0deg, #0125FC, #0125FC);
+}
+
+#title1a {
+	background-image: linear-gradient(0deg, #C0E2FC, white);
+	margin-bottom: 3%;
+}
+
+#title1b {
+	background-image: linear-gradient(0deg, #75C0F9, #B3DCFC);
+	margin-bottom: 3%;
+}
+
+#title2 {
+	background-image: linear-gradient(0deg, #B6DEFC, white);
+	margin-top: 4em;
+}
+
+#title3 {
+	background-image: linear-gradient(0deg, #96D0FB, #B7E0FC);
+	margin-top: 5%;
+}
+
+.coverpage p {
+	color: white;
+}
+
+/* main content */
+.bold {
+	font-weight: bold;
+}
+
+.italic {
+	font-style: italic;
+}
+
+.blueText {
+	color: #0125FC;
+}
+
+.chapter,
+.endnotes,
+.bibliography {
+	text-align: lef;
+}
+
+.endnotes:before,
+.bibliography:before {
+	font-size: 2em;
+}
+
+.chapter h2 {
+	color: #000000;
+	font-size: 1.3em;
+	font-weight: normal;
+	margin: 1em 0 .4em 0;
+}
+
+.chapter h3 {
+	color: #000000;
+	font-size: 1.3em;
+	margin: 1.5em 0 0.5em 0;
+	padding: 0em;
+	font-weight: bold;
+	text-align: left;
+}
+
+.chapter h4 {
+	font-size: 1em;
+	margin: 1em 0 0 0;
+	padding: 0em;
+	-webkit-text-fill-color: #000000;
+	text-decoration-skip: ink;
+}
+
+.styled>p:first-of-type:first-line {
+	font-weight: bold;
+}
+
+.chapter p.indented {
+	margin: 1em 2em 0em 2em;
+}
+
+.chapter>p:first-of-type:first-letter {
+	color: #154DF9;
+	font-weight: bold;
+	font-size: 7.6em;
+	float: left;
+	margin: 0.04em 0.02em 0.1em 0;
+	line-height: 0.5em;
+}
+
+p.quote {
+	font-style: italic;
+	color: #154DF9;
+	font-size: 1.3em;
+	line-height: 1.15em;
+	margin: 1em auto 1em auto;
+	width: 90%;
+	text-indent: 0;
+	text-align: left;
+	border-left: 0.2em;
+	border-left-color: blue;
+	border-left-style: solid;
+	padding-left: 0.5em;
+}
+
+p.example {
+	background-color: #154DF9;
+	width: 90%;
+	padding: .5em;
+	margin: 1em auto auto auto;
+	text-align: center;
+	text-indent: 0;
+	page-break-inside: avoid;
+	font-size: 1.2em;
+	color: white;
+}
+
+/* Styles specific to dark mode */
+@media (prefers-color-scheme: dark) {
+	p.example {
+		/* dark themes override background-color */
+		background-image: linear-gradient(0deg, #154DF9, #154DF9);
+		outline: blue;
+		outline-width: 5px;
+		outline-style: solid;
+	}
+
+	table {
+		border: thin solid white !important;
+	}
+
+	th {
+		border: thin solid white !important;
+		background-image: linear-gradient(0deg, #56C1FF, #56C1FF);
+	}
+
+	td {
+		border: thin solid white !important;
+	}
+}
+
+p.system-font {
+	font-family: Courier New !important;
+}
+
+p.embedded-font {
+	font-family: "DrukWide";
+	font-size: 1.0em;
+}
+
+p.indent-block {
+	margin-left: 10%;
+	margin-right: 10%;
+	margin-top: 1em;
+}
+
+.sidebar {
+	text-align: justify;
+	color: white;
+	background-color: #154DF9;
+	border: thin solid black;
+	width: 35%;
+	padding: .5em .7em .5em .7em;
+	margin: .4em !important;
+	float: right;
+}
+
+.sidebar h3 {
+	color: white;
+	margin-block-start: 0;
+}
+
+ol {
+	margin: .2em 0 1em 0;
+	text-align: left;
+}
+
+ul {
+	margin: .2em 0 1em 0;
+	text-align: left;
+}
+
+.header {
+	font-style: normal;
+	font-weight: bold;
+}
+
+
+/* images */
+img {
+	padding: 0;
+	margin: 0 auto;
+}
+
+.image {
+	margin-top: 1em;
+}
+
+figure {
+	text-align: center;
+	font-size: 0.8em;
+	margin-left: 10%;
+	margin-right: 10%;
+}
+
+/* table */
+/* tables should only be used for displaying data. Do not use tables to layout images */
+table {
+	margin: 1em auto;
+	border-collapse: collapse;
+	border: thin solid black;
+	break-inside: avoid;
+}
+
+th {
+	font-weight: normal;
+	padding: .5em;
+	border: thin solid black;
+	background-color: #56C1FF;
+}
+
+td {
+	padding: .5em;
+	border: thin solid black;
+}
+
+
+/* bibliography */
+.bibliography p {
+	padding-left: 1em;
+	margin-bottom: 0;
+	text-indent: -1em;
+	text-align: left;
+}
+
+q {
+	quotes: "“" "”" "‘" "’";
+	/* Sets default quotes */
+}

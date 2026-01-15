@@ -1,0 +1,30 @@
+body {
+	font-family: "Serif";
+	text-align: left;
+}
+
+.leftImage {
+	float:right;
+	width:50%;
+	padding-left: 1em;
+	padding-right: 1em;
+}
+
+.chapter
+{
+	padding-left: 5%;
+	padding-right: 5%;
+}
+
+p {
+	font-size:1.5em;
+}
+
+.chapter > p:first-of-type:first-letter {
+	color: #154DF9;
+	font-weight: bold;
+	font-size: 7.6em;
+	float: left;
+	margin: 0.16em 0.02em 0.1em 0;
+	line-height: 0.5em;
+}
