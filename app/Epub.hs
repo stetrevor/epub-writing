@@ -56,8 +56,8 @@ xhtmlXml x = let
 manifest :: Xml repr => [Asset] -> [XhtmlFile] -> repr Element
 manifest xs ys = element "manifest" .> foldr (#) Xml.empty (map assetXml xs <> map xhtmlXml ys)
 
-gen :: String {- output epub name -} -> [Metadata] -> [Asset] -> [XhtmlFile] -> [SpineItem] -> IO ()
-gen n md as xs ys = do
+genEpub :: String {- output epub name -} -> [Metadata] -> [Asset] -> [XhtmlFile] -> [SpineItem] -> IO ()
+genEpub n md as xs ys = do
   -- Create output directory
   createDirectoryIfMissing True ".output-epub"
   removeAllFilesUnderDir ".output-epub"
