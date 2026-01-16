@@ -175,7 +175,7 @@ chapter1Xhtml = tpl "A Guide to the EPUB Flowing Text Format" (
           # ahs "https://authors.apple.com" "Apple Books for Authors")
         # li' (
           string "Add an email link, such as one that will open an email to "
-          # ahs "mailto:ebookquery@apple.com?subject=Testing the mailto link" "Apple Books")
+          # ahs "mailto:ebookquery@apple.com?subject=Testing+the+mailto+link" "Apple Books")
         # li' (
           string "Include a telephone number: "
           # ahs "tel:+1-888-555-5555" "1-888-555-5555")
@@ -231,7 +231,7 @@ chapter2Xhtml = tpl "Flowing Example" (element "body" .> tc "div" "chapter" .> (
     # section (
         tis "h3" "video" "Video"
         # p "Embed video using the HTML video element."
-        # tnvs "video" [("src", "video/inflating-balloon.mp4"), ("controls", "controls"), ("poster", "images/inflating-poster-image.png"), ("alt", "This is a video of the interior of a large, multicolored hot air balloon, partially inflated.")]
+        # tnvs "video" [("src", "video/inflating-balloon.mp4"), ("controls", "controls"), ("poster", "images/inflating-poster-image.png"), ("aria-label", "This is a video of the interior of a large, multicolored hot air balloon, partially inflated.")]
       )
     # section (
         ts "h3" "Non-linear Documents"
@@ -250,8 +250,9 @@ chapter2Xhtml = tpl "Flowing Example" (element "body" .> tc "div" "chapter" .> (
       # section (
         ts "h3" "Large Tables"
         # p "Apple Books will resize large tables to fit the width of the page. The reader can tap the table to open it into a view where they can zoom in on the table's cells."
-        # tnvs "table" [("id", "table"), ("alt", "This is a chart showing the relative contribution of six items to the combined mass of a balloon. From highest to lowest, these consist of: hot air (79%), 5 passengers (10%), fuel tanks (5%), envelope (3%), basket (2%), and double burner (1%).")] .> (
-          element "thead" .> tr (
+        # ti "table" "table" .> (
+          ts "caption" "This is a chart showing the relative contribution of six items to the combined mass of a balloon. From highest to lowest, these consist of: hot air (79%), 5 passengers (10%), fuel tanks (5%), envelope (3%), basket (2%), and double burner (1%)."
+          # element "thead" .> tr (
             th "Component"
             # th "Pounds"
             # th "Kilograms"
