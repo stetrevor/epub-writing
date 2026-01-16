@@ -3,6 +3,7 @@ module Book.Xmls where
 import Xml
 import Prelude hiding (pi, head)
 import Data.Text (Text)
+import qualified Data.Text as T
 
 tocXhtml :: Xml repr => repr Element
 tocXhtml = doc $ html .> (head "Flowing Example" # b)
@@ -43,11 +44,11 @@ tocXhtml = doc $ html .> (head "Flowing Example" # b)
           # liach2 "table" "Table"
         ))
         # lia' "2026_01_07.xhtml" "2026/01/07" (element "ol" .> (
-            liach3 "page-anchor1" "The Decision to Go to Law School"
-          # liach3 "page-achor2" "The Decision to Get Degrees for Steven and I"
-          # liach3 "page-achor3" "Ah, The Decision to Study Finance Formally"
-          # liach3 "page-achor4" "The Decision for Me to Go Back to School"
-          # liach3 "page-achor5" "From MBA to Law School"
+            liach3 (anchor 1) "The Decision to Go to Law School"
+          # liach3 (anchor 2) "The Decision to Get Degrees for Steven and I"
+          # liach3 (anchor 3) "Ah, The Decision to Study Finance Formally"
+          # liach3 (anchor 4) "The Decision for Me to Go Back to School"
+          # liach3 (anchor 5) "From MBA to Law School"
           ))
         # lia "bibliography.xhtml" "Bibliography"
       )
@@ -439,3 +440,9 @@ ahs h s = element "a" .@ (attribute "href" .= value h) .> string s
 
 ah :: Xml repr => Text -> repr Element -> repr Element
 ah h e = element "a" .@ (attribute "href" .= value h) .> e
+
+idmark :: Text
+idmark = "__process_to_sequential_id__"
+
+anchor :: Int -> Text
+anchor n = "page-anchor" <> T.pack (show n)

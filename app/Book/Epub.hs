@@ -4,7 +4,7 @@ module Book.Epub where
 import Book.Xmls (balloon_dataXhtml, bibliographyXhtml, chapter1Xhtml, chapter2Xhtml, coverXhtml, endnotesXhtml, tocXhtml)
 import Book.Journal_2026_01_07 (journal_2026_01_07)
 import Xml (view)
-import Epub (Asset, XhtmlFile, audioA, xhtmlA, xhtmlA', cssA, videoA, pdfA, pngA, jpgA, fontA, SpineItem, spi, spi', Metadata (..), Output(..))
+import Epub (Asset, XhtmlFile, audioA, xhtmlA, xhtmlA', cssA, videoA, pdfA, pngA, jpgA, fontA, SpineItem, spi, spi', Metadata (..), Output(..), mitem)
 
 output :: Output
 output = Output { odir = ".output-epub", oname = "demo", oassets = "./app/assets" }
@@ -19,7 +19,7 @@ metadata = [
     , Creator "Apple Inc."
     , Version "3.3"
     , SpecifiedFonts True
-    , CoverImage "cover-image"
+    -- , CoverImage "cover-image"
     ]
 
 assets :: [Asset]
@@ -28,7 +28,7 @@ assets = [
     , fontA "font-DrukWide" "fonts/DrukWide-Medium.ttf"
     , pngA "img3" "images/balloon_data.png"
     , pngA "img-chart" "images/chart.png"
-    , pngA "cover-image" "images/cover-image.png"
+    , mitem "cover-image" "images/cover-image.png" "image/png" "cover-image"
     , jpgA "frequency" "images/frequency.jpg"
     , jpgA "img2" "images/hot_air_balloon.jpg"
     , pngA "img4" "images/inflating-poster-image.png"

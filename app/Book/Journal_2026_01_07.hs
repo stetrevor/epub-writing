@@ -2,8 +2,7 @@
 module Book.Journal_2026_01_07 where
 
 import Xml (Xml(..), attrs, Element)
-import Book.Xmls (tpl)
-import Data.Text as T
+import Book.Xmls (tpl, idmark, anchor)
 import Control.Monad.Trans.State (State, get, put, evalState)
 
 journal_2026_01_07 :: Xml repr => repr Element
@@ -46,12 +45,6 @@ journal_2026_01_07 = addAnchors x
     p2 = element "p"
     heading = ti "h2" idmark
     em = ts "em"
-
-idmark :: Text
-idmark = "__process_to_sequential_id__"
-
-anchor :: Int -> Text
-anchor n = "page-anchor" <> T.pack (show n)
 
 newtype R repr a = R { unR :: State Int (repr a) }
 
