@@ -44,11 +44,7 @@ tocXhtml = doc $ html .> (head "Flowing Example" # b)
           # liach2 "table" "Table"
         ))
         # lia' "2026_01_07.xhtml" "2026/01/07" (element "ol" .> (
-            liach3 (anchor 1) "The Decision to Go to Law School"
-          # liach3 (anchor 2) "The Decision to Get Degrees for Steven and I"
-          # liach3 (anchor 3) "Ah, The Decision to Study Finance Formally"
-          # liach3 (anchor 4) "The Decision for Me to Go Back to School"
-          # liach3 (anchor 5) "From MBA to Law School"
+            foldr (#) Xml.empty $ zipWith (\i t -> liach3 (anchor i) t) [1..] ["The Decision to Go to Law School", "The Decision to Get Degrees for Steven and I", "Ah, The Decision to Study Finance Formally", "The Decision for Me to Go Back to School", "From MBA to Law School"]
           ))
         # lia "bibliography.xhtml" "Bibliography"
       )
