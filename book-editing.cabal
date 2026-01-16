@@ -74,10 +74,11 @@ executable book-editing
 
   -- Other library packages from which modules are imported.
   build-depends:
-    , base       ^>=4.20.0.0
+    , base          ^>=4.20.0.0
     , directory
     , filepath
     , text
+    , transformers
     , zip
 
   -- Directories containing source files.

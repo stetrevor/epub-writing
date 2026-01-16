@@ -6,6 +6,7 @@ import Book.Journal_2026_01_07 (journal_2026_01_07)
 import Xml (view)
 import Epub (Asset, XhtmlFile, audioA, xhtmlA, xhtmlA', cssA, videoA, pdfA, pngA, jpgA, fontA, SpineItem, spi, spi', Metadata (..), Output(..))
 
+output :: Output
 output = Output { odir = ".output-epub", oname = "demo", oassets = "./app/assets" }
 
 metadata :: [Metadata]

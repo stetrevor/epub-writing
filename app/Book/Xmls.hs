@@ -43,11 +43,11 @@ tocXhtml = doc $ html .> (head "Flowing Example" # b)
           # liach2 "table" "Table"
         ))
         # lia' "2026_01_07.xhtml" "2026/01/07" (element "ol" .> (
-            liach3 "m1" "The Decision to Go to Law School"
-          # liach3 "m2" "The Decision to Get Degrees for Steven and I"
-          # liach3 "m3" "Ah, The Decision to Study Finance Formally"
-          # liach3 "m4" "The Decision for Me to Go Back to School"
-          # liach3 "m5" "From MBA to Law School"
+            liach3 "page-anchor1" "The Decision to Go to Law School"
+          # liach3 "page-achor2" "The Decision to Get Degrees for Steven and I"
+          # liach3 "page-achor3" "Ah, The Decision to Study Finance Formally"
+          # liach3 "page-achor4" "The Decision for Me to Go Back to School"
+          # liach3 "page-achor5" "From MBA to Law School"
           ))
         # lia "bibliography.xhtml" "Bibliography"
       )
