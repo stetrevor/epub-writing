@@ -35,7 +35,7 @@ tocXhtml = doc $ html .> (head "Flowing Example" # b)
           # liach1 "popup" "Popup Footnotes"
           # liach1 "svg" "SVG"
         ))
-        # lia' "chapter2.xhtml" "Meida" (element "ol" .> (
+        # lia' "chapter2.xhtml" "Media" (element "ol" .> (
           liach2 "image" "Large Image"
           # liach2 "audio" "Audio"
           # liach2 "video" "Video"
@@ -189,7 +189,7 @@ chapter1Xhtml = tpl "A Guide to the EPUB Flowing Text Format" (
           # p "Sidebars are easily created using the CSS float property. The width of sidebars should be defined in % so that they can adjust to different screen sizes."
         )
         # section (
-          tis "h3" "poup-up" "Pop-up Notes"
+          tis "h3" "popup" "Pop-up Notes"
           # p' (string "This paragraph includes superscripts"
             # supihs "one" "endnotes.xhtml#one" "1"
             # string "associated with footnotes. When the reader selects the superscript, the corresponding note"
