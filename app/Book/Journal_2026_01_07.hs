@@ -1,7 +1,7 @@
 {-# LANGUAGE OverloadedStrings #-}
 module Book.Journal_2026_01_07 where
 
-import Xml (Xml(..), attrs, Element)
+import Xml (Xml(..), attrs, Element, (#))
 import Book.Xmls (tpl, idmark, anchor)
 import Control.Monad.Trans.State (State, get, put, evalState)
 
@@ -49,9 +49,10 @@ journal_2026_01_07 = addAnchors x
 newtype R repr a = R { unR :: State Int (repr a) }
 
 instance Xml repr => Xml (R repr) where
-  doc e = R $ unR e >>= return . doc
-  a # b = R $ liftA2 (#) (unR a) (unR b)
+  dcl e = R $ unR e >>= return . dcl
+  a .# b = R $ liftA2 (.#) (unR a) (unR b)
   a .> b = R $ liftA2 (.>) (unR a) (unR b)
+  a .+ b = R $ liftA2 (.+) (unR a) (unR b)
   a .@ b = R $ liftA2 (.@) (unR a) (unR b)
   a .= b = R $ liftA2 (.=) (unR a) (unR b)
   element = R . return . element

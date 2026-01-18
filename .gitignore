@@ -31,3 +31,4 @@ epubcheck-5.3.0/
 Journal/
 .vscode
 .output-epub/
+.hspec-failures

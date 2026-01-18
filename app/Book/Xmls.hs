@@ -6,13 +6,13 @@ import Data.Text (Text)
 import qualified Data.Text as T
 
 tocXhtml :: Xml repr => repr Element
-tocXhtml = doc $ html .> (head "Flowing Example" # b)
+tocXhtml = dcl $ html .> (head "Flowing Example" # b)
   where
     html = element "html" .@ (
       attribute "xmlns" .= value "http://www.w3.org/1999/xhtml"
-      # attribute "xmlns:epub" .= value "http://www.idpf.org/2007/ops"
-      # attribute "xmlns:ibooks" .= value "http://vocabulary.itunes.apple.com/rdf/ibooks/vocabulary-extensions-1.0"
-      # attribute "epub:prefix" .= value "ibooks: http://vocabulary.itunes.apple.com/rdf/ibooks/vocabulary-extensions-1.0"
+      .+ attribute "xmlns:epub" .= value "http://www.idpf.org/2007/ops"
+      .+ attribute "xmlns:ibooks" .= value "http://vocabulary.itunes.apple.com/rdf/ibooks/vocabulary-extensions-1.0"
+      .+ attribute "epub:prefix" .= value "ibooks: http://vocabulary.itunes.apple.com/rdf/ibooks/vocabulary-extensions-1.0"
       )
     b = element "body" .> element "section" .> (
       element "header" .> element "h1" .> string "Table of Contents"
@@ -73,7 +73,7 @@ tocXhtml = doc $ html .> (head "Flowing Example" # b)
       ))
     nav t = element "nav" .@ (attribute "epub:type" .= value t)
     lia hr s = element "li" .> element "a" .@ (attribute "href" .= value hr) .> string s
-    liat t hr s = element "li" .> element "a" .@ (attribute "href" .= value hr # attribute "epub:type" .= value t) .> string s
+    liat t hr s = element "li" .> element "a" .@ (attribute "href" .= value hr .+ attribute "epub:type" .= value t) .> string s
     lia' hr s es = element "li" .> (
       element "a" .@ (attribute "href" .= value hr) .> string s
       # es
@@ -196,7 +196,7 @@ chapter1Xhtml = tpl "A Guide to the EPUB Flowing Text Format" (
           ts "h3" "Custom Text Paths"
           # p "An SVG path can be used to create custom text paths similar to the example below."
           # svgiwh "svg" "500px" "500px" (
-            element "defs" .> element "path" .@ attrs [("id", "TextPath1"), ("d", "M 10 100 Q 100 10 200 100 T 450 100")]
+            element "defs" .> (element "path" .@ attrs [("id", "TextPath1"), ("d", "M 10 100 Q 100 10 200 100 T 450 100")])
             # element "text" .@ (attribute "font-size" .= value "14") .> element "textPath" .@ (attribute "xlink:href" .= value "#TextPath1") .> string "We'll search the clouds for a star to guide us as we float through the sky..."
           )
         )
@@ -341,7 +341,7 @@ aside :: Xml repr => Text -> Text -> repr Element
 aside i s = element "aside" .@ attrs [("id", i), ("epub:type", "footnote")] .> string s
 
 tpl :: Xml repr => Text -> repr Element -> repr Element
-tpl t e = doc $ xhtml .> (
+tpl t e = dcl $ xhtml .> (
   head t
   # e)
 
@@ -378,8 +378,8 @@ head t = element "head" .> (element "title" .> string t # link)
 link :: Xml repr => repr Element
 link = element "link" .@ (
   attribute "rel" .= value "stylesheet"
-  # attribute "href" .= value "css/flowing.css"
-  # attribute "type" .= value "text/css"
+  .+ attribute "href" .= value "css/flowing.css"
+  .+ attribute "type" .= value "text/css"
   )
 
 ti :: Xml repr => Text -> Text -> repr Element
